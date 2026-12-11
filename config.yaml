@@ -1,0 +1,7 @@
+watch_paths:
+  - data/sandbox
+
+thresholds:
+  entropy: 7.0
+  modifications: 20
+  renames: 10

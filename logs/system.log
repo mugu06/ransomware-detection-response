@@ -1,0 +1,319 @@
+2026-12-11 19:12:09.622 +05:30 | INFO     | __main__:<module>:13 - RDRS Started
+2026-12-11 19:12:09.635 +05:30 | INFO     | __main__:<module>:17 - Database Created
+2026-12-11 19:12:09.635 +05:30 | INFO     | app.detectors.file_monitor:start_monitor:203 - Monitoring: data/sandbox
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=1 Rename=0
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\test.py
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=2 Rename=0
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:12:16.796 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\test.py
+2026-12-11 19:13:13.457 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=3 Rename=0
+2026-12-11 19:13:13.457 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996343653052454
+2026-12-11 19:13:13.457 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=25 Level=NORMAL
+2026-12-11 19:13:13.457 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin
+2026-12-11 19:13:14.658 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=3 Rename=0
+2026-12-11 19:13:14.658 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:13:14.658 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:13:14.658 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin
+2026-12-11 19:13:37.202 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=2 Rename=0
+2026-12-11 19:13:37.203 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.357178676151153
+2026-12-11 19:13:37.203 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:13:37.203 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:13:37.208 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=2 Rename=0
+2026-12-11 19:13:37.209 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:13:37.209 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:13:37.209 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin
+2026-12-11 19:13:37.215 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=3 Rename=0
+2026-12-11 19:13:37.216 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996497651714921
+2026-12-11 19:13:37.216 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=25 Level=NORMAL
+2026-12-11 19:13:37.216 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin
+2026-12-11 19:14:39.109 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=0 Rename=1
+2026-12-11 19:14:39.109 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:14:39.109 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:14:39.109 +05:30 | INFO     | app.detectors.file_monitor:on_moved:188 - [RENAME] data/sandbox\test.py -> data/sandbox\test1.py
+2026-12-11 19:14:58.249 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=1 Rename=1
+2026-12-11 19:14:58.249 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=3.083765141069552
+2026-12-11 19:14:58.249 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:14:58.249 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\test1.py
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=2 Rename=1
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.342480649515686
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=3 Rename=1
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.342480649515686
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:19.505 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:25.496 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=4 Rename=1
+2026-12-11 19:15:25.496 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.354836126046572
+2026-12-11 19:15:25.497 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:25.497 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:25.502 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=5 Rename=1
+2026-12-11 19:15:25.502 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.354836126046572
+2026-12-11 19:15:25.503 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:25.503 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=6 Rename=1
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.367147114625112
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=7 Rename=1
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.367147114625112
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:27.002 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:28.821 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=8 Rename=1
+2026-12-11 19:15:28.822 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.379413875288362
+2026-12-11 19:15:28.822 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:28.822 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:28.825 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=9 Rename=1
+2026-12-11 19:15:28.825 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.379413875288362
+2026-12-11 19:15:28.825 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:28.825 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:37.061 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=10 Rename=1
+2026-12-11 19:15:37.062 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.348526697647583
+2026-12-11 19:15:37.062 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:37.062 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:37.067 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=11 Rename=1
+2026-12-11 19:15:37.068 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.348526697647583
+2026-12-11 19:15:37.068 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:37.068 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:42.201 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=12 Rename=0
+2026-12-11 19:15:42.202 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.370159653344301
+2026-12-11 19:15:42.202 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:42.203 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:42.206 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=13 Rename=0
+2026-12-11 19:15:42.206 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.370159653344301
+2026-12-11 19:15:42.206 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:42.206 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:45.090 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=14 Rename=0
+2026-12-11 19:15:45.091 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.433288632571448
+2026-12-11 19:15:45.091 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:45.092 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:45.096 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=15 Rename=0
+2026-12-11 19:15:45.097 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.433288632571448
+2026-12-11 19:15:45.098 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:45.098 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:46.569 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=16 Rename=0
+2026-12-11 19:15:46.569 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.448073398950397
+2026-12-11 19:15:46.569 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:46.569 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:46.580 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=17 Rename=0
+2026-12-11 19:15:46.582 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.448073398950397
+2026-12-11 19:15:46.582 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:46.582 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:50.656 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=18 Rename=0
+2026-12-11 19:15:50.657 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.17619062614183
+2026-12-11 19:15:50.657 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:50.657 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:50.661 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=19 Rename=0
+2026-12-11 19:15:50.662 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.17619062614183
+2026-12-11 19:15:50.662 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:50.662 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:52.345 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=20 Rename=0
+2026-12-11 19:15:52.346 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.385594505121342
+2026-12-11 19:15:52.346 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:15:52.346 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:52.350 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=21 Rename=0
+2026-12-11 19:15:52.351 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.385594505121342
+2026-12-11 19:15:52.351 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:15:52.351 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:58.763 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=21 Rename=0
+2026-12-11 19:15:58.764 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.448073398950397
+2026-12-11 19:15:58.764 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:15:58.764 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:15:58.769 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=22 Rename=0
+2026-12-11 19:15:58.770 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.448073398950397
+2026-12-11 19:15:58.770 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:15:58.770 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:00.798 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=23 Rename=0
+2026-12-11 19:16:00.799 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.413109612903357
+2026-12-11 19:16:00.799 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:00.800 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:00.804 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=24 Rename=0
+2026-12-11 19:16:00.805 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.413109612903357
+2026-12-11 19:16:00.805 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:00.805 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:02.005 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=25 Rename=0
+2026-12-11 19:16:02.005 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.187752192838012
+2026-12-11 19:16:02.005 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:02.005 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:02.012 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=26 Rename=0
+2026-12-11 19:16:02.014 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.187752192838012
+2026-12-11 19:16:02.014 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:02.014 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:05.859 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=27 Rename=0
+2026-12-11 19:16:05.860 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.187752192838012
+2026-12-11 19:16:05.861 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:05.861 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:05.865 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=28 Rename=0
+2026-12-11 19:16:05.866 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.187752192838012
+2026-12-11 19:16:05.866 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:05.866 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:09.701 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=29 Rename=0
+2026-12-11 19:16:09.701 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.056738647599925
+2026-12-11 19:16:09.701 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:09.701 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:09.712 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=30 Rename=0
+2026-12-11 19:16:09.713 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.056738647599925
+2026-12-11 19:16:09.713 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:09.713 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:18.267 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=31 Rename=0
+2026-12-11 19:16:18.268 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.1101356530927395
+2026-12-11 19:16:18.268 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:18.269 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:18.273 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=32 Rename=0
+2026-12-11 19:16:18.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.1101356530927395
+2026-12-11 19:16:18.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:18.275 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:21.948 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=31 Rename=0
+2026-12-11 19:16:21.948 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.110431490679449
+2026-12-11 19:16:21.948 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:21.948 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:21.959 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=32 Rename=0
+2026-12-11 19:16:21.960 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.110431490679449
+2026-12-11 19:16:21.960 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:21.960 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:27.686 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=29 Rename=0
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.16415204254678
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=30 Rename=0
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.16415204254678
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:27.687 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:30.507 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=29 Rename=0
+2026-12-11 19:16:30.508 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.172603535150426
+2026-12-11 19:16:30.508 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:30.508 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:30.513 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=30 Rename=0
+2026-12-11 19:16:30.514 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.172603535150426
+2026-12-11 19:16:30.514 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:30.514 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:34.193 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=31 Rename=0
+2026-12-11 19:16:34.194 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.173910826170246
+2026-12-11 19:16:34.194 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:34.194 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:34.198 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=32 Rename=0
+2026-12-11 19:16:34.199 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=4.173910826170246
+2026-12-11 19:16:34.199 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:34.199 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\file.py
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=32 Rename=0
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin1
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=33 Rename=0
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.9961688324690785
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.223 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin1
+2026-12-11 19:16:36.237 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=33 Rename=0
+2026-12-11 19:16:36.237 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.238 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.238 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin2
+2026-12-11 19:16:36.244 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=34 Rename=0
+2026-12-11 19:16:36.244 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.995943238542713
+2026-12-11 19:16:36.245 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.245 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin2
+2026-12-11 19:16:36.250 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=34 Rename=0
+2026-12-11 19:16:36.251 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.251 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.251 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin3
+2026-12-11 19:16:36.256 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=35 Rename=0
+2026-12-11 19:16:36.256 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996246491762612
+2026-12-11 19:16:36.256 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.256 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin3
+2026-12-11 19:16:36.261 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=35 Rename=0
+2026-12-11 19:16:36.262 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.262 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.262 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin4
+2026-12-11 19:16:36.268 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=36 Rename=0
+2026-12-11 19:16:36.269 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996078744659403
+2026-12-11 19:16:36.269 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.269 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin4
+2026-12-11 19:16:36.273 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=36 Rename=0
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin5
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=37 Rename=0
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996337730757394
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.274 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin5
+2026-12-11 19:16:36.286 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=37 Rename=0
+2026-12-11 19:16:36.286 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.286 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.287 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin6
+2026-12-11 19:16:36.293 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=38 Rename=0
+2026-12-11 19:16:36.294 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996529897486022
+2026-12-11 19:16:36.294 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.294 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin6
+2026-12-11 19:16:36.298 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=38 Rename=0
+2026-12-11 19:16:36.298 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.298 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.298 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin7
+2026-12-11 19:16:36.305 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=39 Rename=0
+2026-12-11 19:16:36.305 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996483663880128
+2026-12-11 19:16:36.305 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.305 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin7
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=39 Rename=0
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin8
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=40 Rename=0
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996084068758234
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.311 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin8
+2026-12-11 19:16:36.321 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=40 Rename=0
+2026-12-11 19:16:36.322 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:16:36.322 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:16:36.323 +05:30 | INFO     | app.detectors.file_monitor:on_created:168 - [CREATE] data/sandbox\random.bin9
+2026-12-11 19:16:36.329 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=41 Rename=0
+2026-12-11 19:16:36.330 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=7.996544681533349
+2026-12-11 19:16:36.330 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=65 Level=WARNING
+2026-12-11 19:16:36.330 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\random.bin9
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=22 Rename=0
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\test1.py
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=23 Rename=0
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=40 Level=WARNING
+2026-12-11 19:17:06.846 +05:30 | INFO     | app.detectors.file_monitor:on_modified:176 - [MODIFY] data/sandbox\test1.py
+2026-12-11 19:17:21.266 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=19 Rename=0
+2026-12-11 19:17:21.267 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:21.267 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:21.267 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin
+2026-12-11 19:17:22.565 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=17 Rename=0
+2026-12-11 19:17:22.565 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:22.565 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:22.565 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin1
+2026-12-11 19:17:24.665 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=17 Rename=0
+2026-12-11 19:17:24.665 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:24.665 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:24.665 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin9
+2026-12-11 19:17:26.205 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=17 Rename=0
+2026-12-11 19:17:26.206 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:26.206 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:26.207 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin7
+2026-12-11 19:17:27.666 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=17 Rename=0
+2026-12-11 19:17:27.666 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:27.666 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:27.666 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin2
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=15 Rename=0
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin3
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=15 Rename=0
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:28.906 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin4
+2026-12-11 19:17:30.485 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=15 Rename=0
+2026-12-11 19:17:30.485 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:30.486 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:30.486 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin5
+2026-12-11 19:17:30.490 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=15 Rename=0
+2026-12-11 19:17:30.490 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:30.490 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:30.491 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin6
+2026-12-11 19:17:32.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:92 - Window Modify=13 Rename=0
+2026-12-11 19:17:32.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:121 - Entropy=0
+2026-12-11 19:17:32.274 +05:30 | INFO     | app.detectors.file_monitor:analyze_threat:125 - Score=0 Level=NORMAL
+2026-12-11 19:17:32.274 +05:30 | INFO     | app.detectors.file_monitor:on_deleted:182 - [DELETE] data/sandbox\random.bin8

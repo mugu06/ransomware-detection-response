@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+  <head>
+    <title>RDRS Dashboard</title>
+
+    <style>
+      body {
+        background: #121212;
+        color: white;
+        font-family: Arial;
+        padding: 20px;
+      }
+
+      .card {
+        background: #1e1e1e;
+        padding: 15px;
+        margin: 10px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>RDRS Dashboard</h1>
+
+    <div class="card">
+      <h2>Threat Level</h2>
+
+      <p id="threat">Loading...</p>
+    </div>
+
+    <div class="card">
+      <h2>Threat Score</h2>
+
+      <p id="score">Loading...</p>
+    </div>
+
+    <div class="card">
+      <h2>Modifications</h2>
+
+      <p id="modifications">Loading...</p>
+    </div>
+
+    <div class="card">
+      <h2>Renames</h2>
+
+      <p id="renames">Loading...</p>
+    </div>
+
+    <script>
+      async function loadStatus() {
+        try {
+          const response = await fetch("http://127.0.0.1:8000/status");
+
+          const data = await response.json();
+
+          console.log(data);
+
+          document.getElementById("threat").innerText = data.threat_level;
+
+          document.getElementById("score").innerText = data.score;
+
+          document.getElementById("modifications").innerText =
+            data.modifications;
+
+          document.getElementById("renames").innerText = data.renames;
+        } catch (error) {
+          console.error(error);
+
+          document.getElementById("threat").innerText = "API Error";
+        }
+      }
+
+      loadStatus();
+
+      setInterval(loadStatus, 5000);
+    </script>
+  </body>
+</html>
