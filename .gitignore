@@ -1,3 +1,7 @@
-./__pycache__
-.github/
 .venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+data/rdrs.db
+logs/*.log

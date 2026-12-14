@@ -1,2 +1,2 @@
-timestamp,score,level,modifications,renames,status
-2026-12-12T12:29:31.685250,65,CRITICAL,3,0,OPEN
+incident_id,timestamp,score,level,modifications,renames,status,description,evidence_files,process_metrics,simulation_mode,response_actions
+7a8770f9-b56a-49f2-8537-3558392bc093,2026-12-12T18:41:53.591510+05:30,75,CRITICAL,5,3,OPEN,Potential ransomware-like file activity detected. Further investigation is required.,[],"{""cpu_spike"": 0.0, ""unknown_process"": 0}",True,"[""Threat activity recorded"", ""Evidence copy attempted"", ""Original files preserved"", ""No processes terminated""]"

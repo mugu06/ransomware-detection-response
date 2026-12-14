@@ -1,7 +1,49 @@
+
+# ==========================================
+# RDRS CONFIGURATION
+# ==========================================
+
+# Only monitor the dedicated testing sandbox.
 watch_paths:
   - data/sandbox
 
+# Directory settings
+quarantine_dir: data/quarantine
+
+reports_dir: generated_reports
+
+logs_dir: logs
+
+# ==========================================
+# THREAT ANALYSIS SETTINGS
+# ==========================================
+
+analysis_window_seconds: 60
+
 thresholds:
-  entropy: 7.0
-  modifications: 20
-  renames: 10
+
+  # File activity
+  modifications: 3
+  renames: 2
+
+  # Shannon entropy threshold
+  entropy: 7.2
+
+  # Process monitoring
+  cpu_percent: 80.0
+  unknown_process: 1
+
+# ==========================================
+# SAFETY SETTINGS
+# ==========================================
+
+# Keep enabled during development and testing.
+simulation_mode: true
+
+# Processes explicitly trusted by the administrator.
+# Add process executable names after reviewing your system.
+trusted_processes: []
+
+# Trusted process names (case-insensitive)
+# Add names you have reviewed and trust.
+trusted_process_names: []

@@ -1,8 +1,22 @@
 {
-    "timestamp": "2026-12-12T12:29:31.685250",
-    "score": 65,
+    "incident_id": "bdf8f722-50b5-4ee4-939c-d1091759385a",
+    "timestamp": "2026-12-12T18:41:53.585500+05:30",
+    "score": 75,
     "level": "CRITICAL",
-    "modifications": 3,
-    "renames": 0,
-    "status": "OPEN"
+    "modifications": 5,
+    "renames": 3,
+    "status": "OPEN",
+    "description": "Potential ransomware-like file activity detected. Further investigation is required.",
+    "evidence_files": [],
+    "process_metrics": {
+        "cpu_spike": 0.0,
+        "unknown_process": 0
+    },
+    "simulation_mode": true,
+    "response_actions": [
+        "Threat activity recorded",
+        "Evidence copy attempted",
+        "Original files preserved",
+        "No processes terminated"
+    ]
 }

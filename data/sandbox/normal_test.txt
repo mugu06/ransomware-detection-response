@@ -1,0 +1,2 @@
+This is a normal file for testing ransomware detection.
+This is another harmless modification.

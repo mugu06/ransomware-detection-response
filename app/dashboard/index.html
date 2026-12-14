@@ -1,79 +1,285 @@
-<!doctype html>
-<html>
-  <head>
-    <title>RDRS Dashboard</title>
 
-    <style>
-      body {
-        background: #121212;
-        color: white;
-        font-family: Arial;
-        padding: 20px;
-      }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>RDRS | Security Center</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/dashboard.js" defer></script>
+</head>
+<body>
+<div class="app-layout">
 
-      .card {
-        background: #1e1e1e;
-        padding: 15px;
-        margin: 10px;
-        border-radius: 10px;
-      }
-    </style>
-  </head>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview">
+            RDRS <span class="brand-dot"></span>
+        </a>
+        <p class="brand-subtitle">Ransomware Detection System</p>
 
-  <body>
-    <h1>RDRS Dashboard</h1>
+        <p class="nav-heading">MAIN MENU</p>
+        <nav class="navigation">
+            <a class="nav-link active" href="#overview">◈ Dashboard</a>
+            <a class="nav-link" href="#monitoring">◉ Monitoring</a>
+            <a class="nav-link" href="#events">▤ File Events</a>
+            <a class="nav-link" href="#alerts">⚠ Security Alerts</a>
+            <a class="nav-link" href="#incidents">▣ Incidents</a>
+            <a class="nav-link" href="#reports">▧ Reports</a>
+        </nav>
 
-    <div class="card">
-      <h2>Threat Level</h2>
+        <p class="nav-heading">SYSTEM</p>
+        <a class="nav-link" href="/docs" target="_blank" rel="noopener">
+            ⚙ API Documentation
+        </a>
 
-      <p id="threat">Loading...</p>
-    </div>
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            <span id="sidebar-monitor-label">Checking monitor...</span>
+            <p>RDRS Version 1.0</p>
+            <p>Defensive Security System</p>
+            <p>Simulation mode only</p>
+        </div>
+    </aside>
 
-    <div class="card">
-      <h2>Threat Score</h2>
+    <main class="main-content">
+        <header class="topbar" id="overview">
+            <div>
+                <h1>Security Dashboard</h1>
+                <p class="muted">Real-time ransomware activity monitoring</p>
+            </div>
+            <div class="topbar-actions">
+                <span class="connection" id="connection">● Connecting</span>
+                <button class="button secondary" id="refresh-button">
+                    ↻ Refresh
+                </button>
+                <button class="button primary" id="scan-button">
+                    Run Manual Scan
+                </button>
+            </div>
+        </header>
 
-      <p id="score">Loading...</p>
-    </div>
+        <div class="notice" id="dashboard-message" role="status">
+            Connecting to the RDRS API...
+        </div>
 
-    <div class="card">
-      <h2>Modifications</h2>
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <h2>Threat Overview</h2>
+                <span class="muted small">Latest analysis</span>
+            </div>
 
-      <p id="modifications">Loading...</p>
-    </div>
+            <div class="metric-grid">
+                <article class="metric-card">
+                    <p class="metric-label">THREAT LEVEL</p>
+                    <div class="metric-value" id="threat-level">--</div>
+                    <p class="metric-foot">Current security classification</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">THREAT SCORE</p>
+                    <div class="metric-value" id="threat-score">-- / 100</div>
+                    <div class="score-track">
+                        <div class="score-fill" id="score-fill"></div>
+                    </div>
+                    <p class="metric-foot">Weighted detection score</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">FILE MODIFICATIONS</p>
+                    <div class="metric-value blue" id="modifications">--</div>
+                    <p class="metric-foot">Current analysis window</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">FILE RENAMES</p>
+                    <div class="metric-value blue" id="renames">--</div>
+                    <p class="metric-foot">Current analysis window</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">FILE ENTROPY</p>
+                    <div class="metric-value" id="entropy">--</div>
+                    <p class="metric-foot">Latest recorded file entropy</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">CPU SPIKE</p>
+                    <div class="metric-value" id="cpu-spike">--</div>
+                    <p class="metric-foot">Highest sampled process CPU</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">UNKNOWN PROCESSES</p>
+                    <div class="metric-value" id="unknown-processes">--</div>
+                    <p class="metric-foot">Process monitoring metric</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">MONITORING STATUS</p>
+                    <div class="metric-value green" id="monitoring-status">--</div>
+                    <p class="metric-foot">File observer and process monitor</p>
+                </article>
+            </div>
+        </section>
 
-    <div class="card">
-      <h2>Renames</h2>
+        <section class="dashboard-section" id="monitoring">
+            <div class="section-heading">
+                <h2>Monitoring Overview</h2>
+            </div>
+            <div class="two-column">
+                <article class="panel">
+                    <h3>System Status</h3>
+                    <div class="status-row">
+                        <span>API Connection</span>
+                        <span class="pill" id="api-status">Checking</span>
+                    </div>
+                    <div class="status-row">
+                        <span>File Monitoring</span>
+                        <span class="pill" id="file-status">Checking</span>
+                    </div>
+                    <div class="status-row">
+                        <span>Process Monitoring</span>
+                        <span class="pill" id="process-status">Checking</span>
+                    </div>
+                    <div class="status-row">
+                        <span>Simulation Mode</span>
+                        <span class="pill" id="simulation-status">Checking</span>
+                    </div>
+                    <div class="status-row">
+                        <span>Last Updated</span>
+                        <span id="last-updated">--</span>
+                    </div>
+                </article>
 
-      <p id="renames">Loading...</p>
-    </div>
+                <article class="panel">
+                    <h3>Threat Score Guide</h3>
+                    <div class="score-guide">
+                        <span class="guide-dot normal"></span>
+                        <span>NORMAL</span><strong>0–39</strong>
+                    </div>
+                    <div class="score-guide">
+                        <span class="guide-dot warning"></span>
+                        <span>WARNING</span><strong>40–69</strong>
+                    </div>
+                    <div class="score-guide">
+                        <span class="guide-dot critical"></span>
+                        <span>CRITICAL</span><strong>70–100</strong>
+                    </div>
+                    <p class="muted small" id="threat-explanation">
+                        Waiting for threat analysis.
+                    </p>
+                </article>
+            </div>
+        </section>
 
-    <script>
-      async function loadStatus() {
-        try {
-          const response = await fetch("http://127.0.0.1:8000/status");
+        <section class="dashboard-section" id="events">
+            <div class="section-heading">
+                <h2>Recent File Activity</h2>
+                <span class="muted small" id="event-count">0 events</span>
+            </div>
+            <div class="panel table-panel">
+                <div class="table-toolbar">
+                    <input id="event-search" type="search"
+                           placeholder="Search file path...">
+                    <select id="event-filter" aria-label="Filter file events">
+                        <option value="ALL">All event types</option>
+                        <option value="CREATE">Create</option>
+                        <option value="MODIFY">Modify</option>
+                        <option value="DELETE">Delete</option>
+                        <option value="RENAME">Rename</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>EVENT</th>
+                            <th>FILE PATH</th>
+                            <th>ENTROPY</th>
+                            <th>FILE SIZE</th>
+                            <th>TIMESTAMP</th>
+                        </tr>
+                        </thead>
+                        <tbody id="events-table">
+                            <tr><td colspan="5" class="empty">Loading events...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-          const data = await response.json();
+        <section class="dashboard-section" id="alerts">
+            <div class="section-heading">
+                <h2>Security Alerts</h2>
+            </div>
+            <div class="panel table-panel">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>LEVEL</th>
+                            <th>MESSAGE</th>
+                            <th>SCORE</th>
+                            <th>STATUS</th>
+                            <th>INCIDENT</th>
+                            <th>TIMESTAMP</th>
+                        </tr>
+                        </thead>
+                        <tbody id="alerts-table">
+                            <tr><td colspan="6" class="empty">Loading alerts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-          console.log(data);
+        <section class="dashboard-section" id="incidents">
+            <div class="section-heading">
+                <h2>Incident Details</h2>
+            </div>
+            <div class="panel table-panel">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>LEVEL</th>
+                            <th>SCORE</th>
+                            <th>DESCRIPTION</th>
+                            <th>STATUS</th>
+                            <th>TIMESTAMP</th>
+                        </tr>
+                        </thead>
+                        <tbody id="incidents-table">
+                            <tr><td colspan="6" class="empty">Loading incidents...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-          document.getElementById("threat").innerText = data.threat_level;
+        <section class="dashboard-section" id="reports">
+            <div class="section-heading">
+                <h2>Incident Reports</h2>
+            </div>
+            <div class="panel table-panel">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>REPORT NAME</th>
+                            <th>FORMAT</th>
+                            <th>SIZE</th>
+                            <th>ACTION</th>
+                        </tr>
+                        </thead>
+                        <tbody id="reports-table">
+                            <tr><td colspan="4" class="empty">Loading reports...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-          document.getElementById("score").innerText = data.score;
-
-          document.getElementById("modifications").innerText =
-            data.modifications;
-
-          document.getElementById("renames").innerText = data.renames;
-        } catch (error) {
-          console.error(error);
-
-          document.getElementById("threat").innerText = "API Error";
-        }
-      }
-
-      loadStatus();
-
-      setInterval(loadStatus, 5000);
-    </script>
-  </body>
+        <footer class="footer">
+            RDRS — Ransomware Detection and Response System
+            <br>Defensive monitoring · Simulation mode enabled
+        </footer>
+    </main>
+</div>
+</body>
 </html>

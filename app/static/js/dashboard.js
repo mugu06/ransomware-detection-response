@@ -1,0 +1,482 @@
+
+"use strict";
+
+const REFRESH_INTERVAL = 5000;
+
+const state = {
+    events: [],
+    refreshing: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        cache: "no-store",
+        ...options
+    });
+
+    if (!response.ok) {
+        let detail = `HTTP ${response.status}`;
+
+        try {
+            const body = await response.json();
+            detail = body.detail || detail;
+        } catch (_) {}
+
+        throw new Error(detail);
+    }
+
+    return response.json();
+}
+
+function showMessage(message, visible = true) {
+    const element = $("dashboard-message");
+    element.textContent = message;
+    element.classList.toggle("visible", visible);
+}
+
+function setPill(id, text, type = "") {
+    const element = $(id);
+    element.textContent = text;
+    element.className = `pill ${type}`;
+}
+
+function setEmptyRow(id, columns, message) {
+    const body = $(id);
+    body.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = columns;
+    cell.className = "empty";
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.appendChild(row);
+}
+
+function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value === null || value === undefined
+        ? "--"
+        : String(value);
+
+    row.appendChild(cell);
+    return cell;
+}
+
+function formatDate(value) {
+    if (!value) return "--";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? String(value)
+        : date.toLocaleString();
+}
+
+function formatBytes(value) {
+    if (value === null || value === undefined) return "--";
+
+    const bytes = Number(value);
+
+    if (!Number.isFinite(bytes)) return "--";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function levelClass(level) {
+    const normalized = String(level).toUpperCase();
+
+    if (normalized === "CRITICAL") return "red";
+    if (normalized === "WARNING") return "yellow";
+
+    return "green";
+}
+
+function pillClass(value) {
+    if (value === true || value === "Active" ||
+        value === "Running" || value === "Connected" ||
+        value === "Enabled") {
+        return "good";
+    }
+
+    if (value === false || value === "Inactive" ||
+        value === "Stopped" || value === "Disabled") {
+        return "bad";
+    }
+
+    return "warning";
+}
+
+/* THREAT METRICS */
+
+function updateStatus(data) {
+    const score = Number(data.score ?? 0);
+    const level = String(data.threat_level ?? data.level ?? "UNKNOWN")
+        .toUpperCase();
+
+    $("threat-level").textContent = level;
+    $("threat-level").className = `metric-value ${levelClass(level)}`;
+
+    $("threat-score").textContent =
+        `${Number.isFinite(score) ? score.toFixed(0) : "--"} / 100`;
+
+    $("score-fill").style.width =
+        `${Math.max(0, Math.min(100, score))}%`;
+
+    $("score-fill").style.background =
+        level === "CRITICAL" ? "var(--red)" :
+        level === "WARNING" ? "var(--yellow)" :
+        "var(--green)";
+
+    $("modifications").textContent = data.modifications ?? "--";
+    $("renames").textContent = data.renames ?? "--";
+
+    $("entropy").textContent =
+        Number(data.entropy ?? 0).toFixed(2);
+
+    $("cpu-spike").textContent =
+        `${Number(data.cpu_spike ?? 0).toFixed(2)}%`;
+
+    $("unknown-processes").textContent =
+        data.unknown_process ?? "--";
+
+    const explanations = {
+        NORMAL: "No elevated threat score reported.",
+        WARNING: "Suspicious activity requires investigation.",
+        CRITICAL: "Critical activity detected. Review incidents and evidence."
+    };
+
+    $("threat-explanation").textContent =
+        explanations[level] || "Threat classification unavailable.";
+
+    $("last-updated").textContent =
+        new Date().toLocaleTimeString();
+}
+
+/* MONITORING STATUS */
+
+function updateMonitoring(health, settings) {
+    const fileRunning = health.file_monitor_running;
+    const processRunning = health.process_monitor_running;
+    const simulation = settings.simulation_mode;
+
+    setPill(
+        "api-status",
+        health.status === "healthy" ? "Connected" : "Unhealthy",
+        health.status === "healthy" ? "good" : "bad"
+    );
+
+    setPill(
+        "file-status",
+        fileRunning === true ? "Running" :
+        fileRunning === false ? "Stopped" : "Unknown",
+        pillClass(fileRunning === true ? "Running" :
+            fileRunning === false ? "Stopped" : "Unknown")
+    );
+
+    setPill(
+        "process-status",
+        processRunning === true ? "Running" :
+        processRunning === false ? "Stopped" : "Unknown",
+        pillClass(processRunning === true ? "Running" :
+            processRunning === false ? "Stopped" : "Unknown")
+    );
+
+    setPill(
+        "simulation-status",
+        simulation ? "Enabled" : "Disabled",
+        simulation ? "good" : "bad"
+    );
+
+    const allRunning =
+        fileRunning === true && processRunning === true;
+
+    $("monitoring-status").textContent =
+        allRunning ? "ACTIVE" :
+        fileRunning === false || processRunning === false
+            ? "INACTIVE" : "UNKNOWN";
+
+    $("monitoring-status").className =
+        `metric-value ${allRunning ? "green" : "yellow"}`;
+
+    $("sidebar-monitor-label").textContent =
+        allRunning ? "Monitoring active" : "Monitoring status unknown";
+
+    const dot = document.querySelector(".status-dot");
+    dot.style.background = allRunning
+        ? "var(--green)" : "var(--yellow)";
+}
+
+/* FILE EVENTS */
+
+function renderEvents() {
+    const search = $("event-search").value.toLowerCase();
+    const filter = $("event-filter").value;
+
+    const filtered = state.events.filter(event => {
+        const type = String(event.event_type || "").toUpperCase();
+        const path = String(event.file_path || "").toLowerCase();
+
+        return (filter === "ALL" || type === filter) &&
+            path.includes(search);
+    });
+
+    $("event-count").textContent =
+        `${filtered.length} displayed / ${state.events.length} loaded`;
+
+    const body = $("events-table");
+    body.replaceChildren();
+
+    if (!filtered.length) {
+        setEmptyRow("events-table", 5, "No matching file events.");
+        return;
+    }
+
+    filtered.slice(0, 100).forEach(event => {
+        const row = document.createElement("tr");
+
+        const eventCell = addCell(row, "");
+        const badge = document.createElement("span");
+        badge.className = "event-badge";
+        badge.textContent = event.event_type || "--";
+        eventCell.appendChild(badge);
+
+        addCell(row, event.file_path || event.new_path || "--");
+        addCell(row, Number(event.entropy ?? 0).toFixed(2));
+        addCell(row, formatBytes(event.file_size));
+        addCell(row, formatDate(event.timestamp));
+
+        body.appendChild(row);
+    });
+}
+
+function updateEvents(data) {
+    state.events = Array.isArray(data.events) ? data.events : [];
+    renderEvents();
+}
+
+/* ALERTS */
+
+function updateAlerts(data) {
+    const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+    const body = $("alerts-table");
+    body.replaceChildren();
+
+    if (!alerts.length) {
+        setEmptyRow("alerts-table", 6, "No security alerts recorded.");
+        return;
+    }
+
+    alerts.forEach(alert => {
+        const row = document.createElement("tr");
+
+        addCell(row, alert.level);
+        addCell(row, alert.message);
+        addCell(row, alert.score);
+        addCell(row, alert.status);
+        addCell(row, alert.incident_id ?? "--");
+        addCell(row, formatDate(alert.timestamp));
+
+        body.appendChild(row);
+    });
+}
+
+/* INCIDENTS */
+
+function updateIncidents(data) {
+    const incidents = Array.isArray(data.incidents)
+        ? data.incidents : [];
+
+    const body = $("incidents-table");
+    body.replaceChildren();
+
+    if (!incidents.length) {
+        setEmptyRow("incidents-table", 6, "No incidents recorded.");
+        return;
+    }
+
+    incidents.forEach(incident => {
+        const row = document.createElement("tr");
+
+        addCell(row, incident.id);
+        addCell(row, incident.level);
+        addCell(row, incident.score);
+        addCell(row, incident.description);
+        addCell(row, incident.status);
+        addCell(row, formatDate(incident.timestamp));
+
+        body.appendChild(row);
+    });
+}
+
+/* REPORTS */
+
+function updateReports(data) {
+    const reports = Array.isArray(data.reports)
+        ? data.reports : [];
+
+    const body = $("reports-table");
+    body.replaceChildren();
+
+    if (!reports.length) {
+        setEmptyRow("reports-table", 4, "No generated reports found.");
+        return;
+    }
+
+    reports.forEach(report => {
+        const row = document.createElement("tr");
+
+        addCell(row, report.name);
+        addCell(row, String(report.format || "").toUpperCase());
+        addCell(row, formatBytes(report.size_bytes));
+
+        const actionCell = document.createElement("td");
+        const link = document.createElement("a");
+
+        link.className = "download-link";
+        link.href = `/reports/download/${encodeURIComponent(report.name)}`;
+        link.textContent = "Download";
+        link.setAttribute("download", report.name);
+
+        actionCell.appendChild(link);
+        row.appendChild(actionCell);
+        body.appendChild(row);
+    });
+}
+
+/* REFRESH */
+
+async function refreshDashboard() {
+    if (state.refreshing) return;
+
+    state.refreshing = true;
+    $("refresh-button").disabled = true;
+
+    try {
+        const [health, status, events, alerts, reports, settings, incidents] =
+            await Promise.all([
+                apiRequest("/health"),
+                apiRequest("/status"),
+                apiRequest("/events?limit=100"),
+                apiRequest("/alerts?limit=50"),
+                apiRequest("/reports"),
+                apiRequest("/settings"),
+                apiRequest("/incidents?limit=50")
+            ]);
+
+        updateStatus(status);
+        updateMonitoring(health, settings);
+        updateEvents(events);
+        updateAlerts(alerts);
+        updateReports(reports);
+        updateIncidents(incidents);
+
+        $("connection").textContent = "● Connected";
+        $("connection").style.color = "var(--green)";
+
+        showMessage("Dashboard data refreshed.", false);
+
+    } catch (error) {
+        $("connection").textContent = "● Connection error";
+        $("connection").style.color = "var(--red)";
+
+        showMessage(`Could not refresh dashboard: ${error.message}`);
+    } finally {
+        state.refreshing = false;
+        $("refresh-button").disabled = false;
+    }
+}
+
+/* MANUAL SCAN */
+
+async function runManualScan() {
+    const button = $("scan-button");
+
+    button.disabled = true;
+    button.textContent = "Scanning...";
+
+    try {
+        const result = await apiRequest("/scan", {
+            method: "POST"
+        });
+
+        showMessage(result.message || "Manual scan completed.");
+        await refreshDashboard();
+
+    } catch (error) {
+        showMessage(`Manual scan failed: ${error.message}`);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Run Manual Scan";
+    }
+}
+
+/* NAVIGATION */
+
+
+function setupNavigation() {
+    const links = document.querySelectorAll(
+        ".navigation .nav-link[href^='#']"
+    );
+
+    function setActiveLink(selectedLink) {
+        links.forEach(link => {
+            link.classList.toggle(
+                "active",
+                link === selectedLink
+            );
+        });
+    }
+
+    links.forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+
+            const targetId = link.getAttribute("href");
+            const target = document.querySelector(targetId);
+
+            if (!target) return;
+
+            // Immediately highlight the selected menu item.
+            setActiveLink(link);
+
+            // Move the page to the selected section.
+            target.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            // Update the browser URL.
+            history.replaceState(null, "", targetId);
+        });
+    });
+
+    // Set the correct active item when the dashboard first loads.
+    const initialLink = [...links].find(
+        link => link.getAttribute("href") === location.hash
+    );
+
+    setActiveLink(initialLink || links[0]);
+}
+
+
+/* START */
+
+document.addEventListener("DOMContentLoaded", () => {
+    $("refresh-button").addEventListener("click", refreshDashboard);
+    $("scan-button").addEventListener("click", runManualScan);
+
+    $("event-search").addEventListener("input", renderEvents);
+    $("event-filter").addEventListener("change", renderEvents);
+
+    setupNavigation();
+    refreshDashboard();
+
+    setInterval(refreshDashboard, REFRESH_INTERVAL);
+});

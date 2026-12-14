@@ -1,21 +1,44 @@
+
 from app.core.config import load_config
 from app.core.logger import get_logger
 
-from app.database.db import engine
-from app.database.models import Base
+from app.database.db import init_db
 
 from app.detectors.file_monitor import start_monitor
 
-logger = get_logger()
 
-config = load_config()
+logger = get_logger("system")
 
-logger.info("RDRS Started")
 
-Base.metadata.create_all(engine)
+def main():
 
-logger.info("Database Created")
+    logger.info("RDRS starting...")
 
-watch_path = config["watch_paths"][0]
+    # Initialize SQLite database.
+    init_db()
 
-start_monitor(watch_path)
+    logger.info("Database initialization completed.")
+
+    # Load configuration.
+    config = load_config()
+
+    # Simulation mode must remain enabled.
+    if not config["simulation_mode"]:
+
+        raise RuntimeError(
+            "RDRS requires simulation_mode=true "
+            "for this development build."
+        )
+
+    # Start monitoring the configured sandbox.
+    watch_path = config["watch_paths"][0]
+
+    logger.info(
+        f"Starting monitoring: {watch_path}"
+    )
+
+    start_monitor(watch_path)
+
+
+if __name__ == "__main__":
+    main()
