@@ -348,8 +348,6 @@ Quarantine and sandbox directories are used for controlled testing and evidence 
 
 ## 14. Screenshots and Demonstration
 
-Add screenshots of the following project components before submission:
-
 1. RDRS dashboard.
 2. File monitoring activity.
 3. Detection and threat scoring.
