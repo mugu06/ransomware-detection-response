@@ -43,7 +43,10 @@ DEFAULT_CONFIG = {
         "unknown_process": 1
     },
 
-    "simulation_mode": True
+    "simulation_mode": True,
+
+    "trusted_processes": [],
+    "trusted_process_names": []
 }
 
 
@@ -95,11 +98,11 @@ def load_config():
                     "config.yaml must contain a YAML dictionary."
                 )
 
-            # Merge top-level configuration.
             config.update(user_config)
 
-            # Merge thresholds separately.
-            default_thresholds = DEFAULT_CONFIG["thresholds"].copy()
+            default_thresholds = (
+                DEFAULT_CONFIG["thresholds"].copy()
+            )
 
             user_thresholds = user_config.get(
                 "thresholds",
@@ -136,7 +139,7 @@ def load_config():
         for path in watch_paths
     ]
 
-    # Resolve other directory paths.
+    # Resolve directory paths.
     for key in (
         "quarantine_dir",
         "reports_dir",
@@ -150,7 +153,11 @@ def load_config():
     # Validate analysis window.
     window = config.get("analysis_window_seconds")
 
-    if not isinstance(window, (int, float)) or window <= 0:
+    if (
+        isinstance(window, bool)
+        or not isinstance(window, (int, float))
+        or window <= 0
+    ):
 
         raise ValueError(
             "analysis_window_seconds must be greater than zero."
@@ -182,10 +189,60 @@ def load_config():
 
         value = thresholds[key]
 
-        if not isinstance(value, (int, float)) or value < 0:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or value < 0
+        ):
 
             raise ValueError(
                 f"Invalid threshold value for {key}: {value}"
             )
 
+    # Validate trusted-process configuration.
+    for key in (
+        "trusted_processes",
+        "trusted_process_names"
+    ):
+
+        names = config.get(key)
+
+        if not isinstance(names, list):
+
+            raise ValueError(
+                f"{key} must be a list."
+            )
+
+        if any(
+            not isinstance(name, str) or not name.strip()
+            for name in names
+        ):
+
+            raise ValueError(
+                f"Every entry in {key} must be a non-empty string."
+            )
+
     return config
+
+
+# --------------------------------------------------
+# TRUSTED PROCESS CONFIGURATION
+# --------------------------------------------------
+
+def get_trusted_processes():
+    """
+    Return normalized trusted process names.
+
+    Supports both the current and legacy YAML keys.
+    Process names are compared case-insensitively.
+    """
+
+    config = load_config()
+
+    trusted = config.get("trusted_processes", [])
+    legacy = config.get("trusted_process_names", [])
+
+    return {
+        name.strip().casefold()
+        for name in trusted + legacy
+    }

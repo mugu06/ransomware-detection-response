@@ -1,10 +1,11 @@
 from pathlib import Path
 from typing import Optional, Dict
-
+from sqlalchemy import or_
 import yaml
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
+from datetime import datetime
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -17,7 +18,11 @@ from app.database.models import (
     Alert
 )
 
-from app.detectors.threat_analyzer import get_event_counts
+from app.detectors.threat_analyzer import (
+    get_event_counts,
+    get_average_file_entropy,
+    get_process_metrics
+)
 from app.detectors.detection_engine import (
     calculate_threat_score,
     threat_level
@@ -25,19 +30,18 @@ from app.detectors.detection_engine import (
 
 from app.detectors.file_monitor import (
     analyze_threat,
-    get_cached_process_metrics,
-    start_monitor,
-    stop_monitor,
     get_monitor_status
 )
 
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Initialize the shared database.
     init_db()
 
+    # Validate configuration without starting another monitor.
     config = load_config()
+
     watch_paths = config.get("watch_paths", [])
 
     if not watch_paths:
@@ -49,12 +53,13 @@ async def lifespan(app: FastAPI):
             "Configure only data/sandbox."
         )
 
-    start_monitor(watch_paths[0])
+    if not config["simulation_mode"]:
+        raise RuntimeError(
+            "RDRS requires simulation_mode=true."
+        )
 
-    try:
-        yield
-    finally:
-        stop_monitor()
+    yield        
+        
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 app = FastAPI(
@@ -105,84 +110,109 @@ def health():
 # CURRENT STATUS
 # ==================================================
 
+
+
 @app.get("/status")
 def status():
 
     modifications, renames = get_event_counts()
 
-    db = SessionLocal()
+    entropy_value = get_average_file_entropy()
 
-    try:
-        latest_score = (
-            db.query(ThreatScore)
-            .order_by(ThreatScore.id.desc())
-            .first()
-        )
+    # Read process metrics from shared SQLite database.
+    process_metrics = get_process_metrics()
 
-        latest_event = (
-            db.query(FileEvent)
-            .order_by(FileEvent.id.desc())
-            .first()
-        )
+    cpu_spike = process_metrics["cpu_spike"]
+    unknown_process = process_metrics["unknown_process"]
 
-        if latest_score:
-            score = latest_score.score
-            level = latest_score.level
-            entropy_value = latest_score.entropy or 0.0
-            cpu_spike = latest_score.cpu_spike or 0.0
-            unknown_process = latest_score.unknown_process or 0
+    score = calculate_threat_score(
+        modifications=modifications,
+        renames=renames,
+        entropy=entropy_value,
+        cpu_spike=cpu_spike,
+        unknown_process=unknown_process
+    )
 
-        else:
-            entropy_value = (
-                latest_event.entropy or 0.0
-                if latest_event else 0.0
-            )
+    level = threat_level(score)
 
-            process_metrics = get_cached_process_metrics()
-
-            cpu_spike = process_metrics["cpu_spike"]
-            unknown_process = process_metrics["unknown_process"]
-
-            score = calculate_threat_score(
-                modifications=modifications,
-                renames=renames,
-                entropy=entropy_value,
-                cpu_spike=cpu_spike,
-                unknown_process=unknown_process
-            )
-
-            level = threat_level(score)
-
-        return {
-            "threat_level": level,
-            "score": score,
-            "modifications": modifications,
-            "renames": renames,
-            "entropy": entropy_value,
-            "cpu_spike": cpu_spike,
-            "unknown_process": unknown_process
-        }
-
-    finally:
-        db.close()
-
+    return {
+        "threat_level": level,
+        "score": score,
+        "modifications": modifications,
+        "renames": renames,
+        "entropy": entropy_value,
+        "cpu_spike": cpu_spike,
+        "unknown_process": unknown_process
+    }
 
 # ==================================================
 # FILE EVENTS
 # ==================================================
 
 @app.get("/events")
-def events(limit: int = 50):
+def events(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    event_type: Optional[str] = None,
+    search: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
+    limit: Optional[int] = None
+):
+    # Backward compatibility with the previous ?limit=... parameter.
+    if limit is not None:
+        page_size = max(1, min(limit, 100))
 
-    limit = max(1, min(limit, 200))
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="Start date must be earlier than or equal to end date."
+        )
 
     db = SessionLocal()
 
     try:
+        query = db.query(FileEvent)
+
+        if event_type and event_type.upper() != "ALL":
+            query = query.filter(
+                FileEvent.event_type == event_type.upper()
+            )
+
+        if search:
+            search_term = f"%{search.strip()}%"
+            query = query.filter(
+                or_(
+                    FileEvent.file_path.ilike(search_term),
+                    FileEvent.old_path.ilike(search_term),
+                    FileEvent.new_path.ilike(search_term)
+                )
+            )
+
+        if start_date:
+            query = query.filter(
+                FileEvent.timestamp >= start_date.isoformat()
+            )
+
+        if end_date:
+            query = query.filter(
+                FileEvent.timestamp <= end_date.isoformat()
+            )
+
+        total_records = query.count()
+
+        total_pages = max(
+            1,
+            (total_records + page_size - 1) // page_size
+        )
+
+        page = min(page, total_pages)
+
         records = (
-            db.query(FileEvent)
+            query
             .order_by(FileEvent.id.desc())
-            .limit(limit)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
             .all()
         )
 
@@ -199,29 +229,72 @@ def events(limit: int = 50):
                     "timestamp": item.timestamp
                 }
                 for item in records
-            ]
+            ],
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total_records": total_records,
+                "total_pages": total_pages
+            }
         }
 
     finally:
         db.close()
-
 
 # ==================================================
 # ALERTS
 # ==================================================
 
 @app.get("/alerts")
-def alerts(limit: int = 50):
-
-    limit = max(1, min(limit, 200))
-
+def alerts(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    level: Optional[str] = None,
+    status: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None
+):
     db = SessionLocal()
 
     try:
+        query = db.query(Alert)
+
+        # Severity filter
+        if level:
+            query = query.filter(
+                Alert.level == level.upper()
+            )
+
+        # Status filter
+        if status:
+            query = query.filter(
+                Alert.status == status.upper()
+            )
+
+        # Start date/time filter
+        if start_date:
+            query = query.filter(
+                Alert.timestamp >= start_date.isoformat()
+            )
+
+        # End date/time filter
+        if end_date:
+            query = query.filter(
+                Alert.timestamp <= end_date.isoformat()
+            )
+
+        total_records = query.count()
+
+        total_pages = max(
+            1,
+            (total_records + page_size - 1) // page_size
+        )
+
         records = (
-            db.query(Alert)
+            query
             .order_by(Alert.id.desc())
-            .limit(limit)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
             .all()
         )
 
@@ -237,12 +310,17 @@ def alerts(limit: int = 50):
                     "incident_id": item.incident_id
                 }
                 for item in records
-            ]
+            ],
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total_records": total_records,
+                "total_pages": total_pages
+            }
         }
 
     finally:
         db.close()
-
 
 # ==================================================
 # THREAT SCORE HISTORY
@@ -284,32 +362,79 @@ def scores(limit: int = 50):
 # ==================================================
 
 @app.get("/reports")
-def reports():
-
+def reports(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    format: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None
+):
     config = load_config()
     reports_dir = Path(config["reports_dir"])
 
-    if not reports_dir.exists():
-        return {"reports": []}
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="Start date must be earlier than or equal to end date."
+        )
 
     report_files = []
 
-    for file_path in sorted(
-        reports_dir.iterdir(),
-        key=lambda item: item.stat().st_mtime,
-        reverse=True
-    ):
-        if file_path.is_file() and file_path.suffix.lower() in (
-            ".json", ".csv"
-        ):
+    if reports_dir.exists():
+        for file_path in reports_dir.iterdir():
+
+            if not file_path.is_file() or file_path.suffix.lower() not in (
+                ".json", ".csv"
+            ):
+                continue
+
+            file_stat = file_path.stat()
+            modified_at = datetime.fromtimestamp(file_stat.st_mtime)
+
+            report_format = file_path.suffix.lower().replace(".", "")
+
+            if format and report_format != format.lower():
+                continue
+
+            if start_date and modified_at < start_date:
+                continue
+
+            if end_date and modified_at > end_date:
+                continue
+
             report_files.append({
                 "name": file_path.name,
-                "format": file_path.suffix.lower().replace(".", ""),
-                "size_bytes": file_path.stat().st_size
+                "format": report_format,
+                "size_bytes": file_stat.st_size,
+                "modified_at": modified_at.isoformat()
             })
 
-    return {"reports": report_files}
+    report_files.sort(
+        key=lambda item: item["modified_at"],
+        reverse=True
+    )
 
+    total_records = len(report_files)
+    total_pages = max(
+        1,
+        (total_records + page_size - 1) // page_size
+    )
+
+    start_index = (page - 1) * page_size
+    paginated_reports = report_files[
+        start_index:start_index + page_size
+    ]
+
+    return {
+        "reports": paginated_reports,
+        "pagination": {
+            "page": page,
+            "page_size": page_size,
+            "total_records": total_records,
+            "total_pages": total_pages
+        }
+    }
+    
 
 # ==================================================
 # MANUAL SCAN
@@ -432,17 +557,57 @@ def update_settings(settings: SettingsUpdate):
         )
 
 @app.get("/incidents")
-def incidents(limit: int = 50):
-
-    limit = max(1, min(limit, 200))
-
+def incidents(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    level: Optional[str] = None,
+    status: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None
+):
     db = SessionLocal()
 
     try:
+        query = db.query(Incident)
+
+        # Severity filter
+        if level:
+            query = query.filter(
+                Incident.level == level.upper()
+            )
+
+        # Status filter
+        if status:
+            query = query.filter(
+                Incident.status == status.upper()
+            )
+
+        # Start date/time filter
+        if start_date:
+            query = query.filter(
+                Incident.timestamp >= start_date.isoformat()
+            )
+
+        # End date/time filter
+        if end_date:
+            query = query.filter(
+                Incident.timestamp <= end_date.isoformat()
+            )
+
+        # Count matching records before pagination
+        total_records = query.count()
+
+        total_pages = max(
+            1,
+            (total_records + page_size - 1) // page_size
+        )
+
+        # Retrieve only the requested page
         records = (
-            db.query(Incident)
+            query
             .order_by(Incident.id.desc())
-            .limit(limit)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
             .all()
         )
 
@@ -458,12 +623,18 @@ def incidents(limit: int = 50):
                     "evidence_files": item.evidence_files
                 }
                 for item in records
-            ]
+            ],
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total_records": total_records,
+                "total_pages": total_pages
+            }
         }
 
     finally:
         db.close()
-
+        
 # ==================================================
 # DOWNLOAD REPORTS
 # ==================================================

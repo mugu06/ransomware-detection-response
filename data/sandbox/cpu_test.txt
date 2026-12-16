@@ -1,2 +1,0 @@
-Testing RDRS CPU monitoring.
-Testing a normal file modification.

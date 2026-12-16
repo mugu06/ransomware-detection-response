@@ -23,7 +23,10 @@ from app.database.models import (
     Incident
 )
 from app.database.db import DATABASE_PATH
-from app.detectors.threat_analyzer import get_event_counts
+from app.detectors.threat_analyzer import (
+    get_event_counts,
+    get_average_file_entropy
+)
 
 from app.detectors.detection_engine import (
     calculate_threat_score,
@@ -69,11 +72,69 @@ _process_metrics = {
 }
 
 _process_metrics_lock = threading.Lock()
+_process_monitor_healthy = False
+
 _process_stop = threading.Event()
+
 _observer = None
 _process_thread = None
 _monitor_lock = threading.Lock()
+# Shared heartbeat file: visible to both Python processes.
+MONITOR_STATUS_FILE = Path(config["logs_dir"]) / "monitor_status.json"
 
+
+def write_monitor_heartbeat():
+    """
+    Record independent file and process monitoring health.
+    """
+    try:
+        MONITOR_STATUS_FILE.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        file_monitor_running = (
+            _observer is not None
+            and _observer.is_alive()
+        )
+
+        with _process_metrics_lock:
+            process_monitor_healthy = (
+                _process_monitor_healthy
+            )
+
+        process_monitor_running = (
+            _process_thread is not None
+            and _process_thread.is_alive()
+            and process_monitor_healthy
+        )
+
+        status = {
+            "running": (
+                file_monitor_running
+                or process_monitor_running
+            ),
+            "file_monitor_running": file_monitor_running,
+            "process_monitor_running": process_monitor_running,
+            "pid": __import__("os").getpid(),
+            "last_heartbeat": time.time()
+        }
+
+        temporary_file = MONITOR_STATUS_FILE.with_suffix(".tmp")
+
+        temporary_file.write_text(
+            json.dumps(status),
+            encoding="utf-8"
+        )
+
+        temporary_file.replace(MONITOR_STATUS_FILE)
+
+    except OSError as error:
+        logger.error(
+            f"Could not update monitor heartbeat: {error}"
+        )
+        
+        
 # ==================================================
 # PATH EXCLUSION
 # ==================================================
@@ -114,11 +175,22 @@ def is_ignored_path(file_path):
 # QUARANTINE FILE
 # ==================================================
 
+
 def quarantine_file(file_path):
     """
     Copy suspicious evidence into quarantine.
-    Never move or delete the original file.
+
+    Safety:
+    - Only works when simulation mode is enabled.
+    - Never moves or deletes original files.
+    - Returns the destination path after a successful copy.
     """
+
+    if SIMULATION_MODE is not True:
+        logger.warning(
+            "Quarantine blocked: simulation mode is disabled."
+        )
+        return None
 
     source = Path(file_path)
 
@@ -128,13 +200,13 @@ def quarantine_file(file_path):
             logger.warning(
                 f"Quarantine skipped: file unavailable: {source}"
             )
-            return False
+            return None
 
         if source.is_symlink():
             logger.warning(
                 f"Quarantine skipped: symbolic link: {source}"
             )
-            return False
+            return None
 
         QUARANTINE_DIR.mkdir(
             parents=True,
@@ -156,22 +228,24 @@ def quarantine_file(file_path):
         )
 
         if not destination.exists():
-            return False
+            logger.error(
+                f"Quarantine copy verification failed: {destination}"
+            )
+            return None
 
         audit_logger.warning(
             f"Evidence copied to quarantine: {destination}"
         )
 
-        return True
+        return str(destination)
 
-    except (OSError, PermissionError) as error:
+    except OSError as error:
 
         logger.exception(
             f"Quarantine failed for {source}: {error}"
         )
 
-        return False
-
+        return None
 
 # ==================================================
 # SAVE FILE EVENT
@@ -264,29 +338,34 @@ def save_event(mode, event):
 
 def process_monitor_loop(interval=10):
     """
-    Periodically collect process snapshots.
+    Periodically collect process snapshots and update
+    process-monitor health and the shared heartbeat.
     """
-
-    global _process_metrics
+    global _process_metrics, _process_monitor_healthy
 
     while not _process_stop.is_set():
 
         try:
-
             metrics = monitor_processes()
 
             with _process_metrics_lock:
                 _process_metrics = metrics
+                _process_monitor_healthy = True
 
         except Exception as error:
+            with _process_metrics_lock:
+                _process_monitor_healthy = False
 
             logger.exception(
                 f"Process monitoring cycle failed: {error}"
             )
 
+        # Update heartbeat even if process collection fails.
+        write_monitor_heartbeat()
+
         _process_stop.wait(interval)
-
-
+        
+        
 def get_cached_process_metrics():
 
     with _process_metrics_lock:
@@ -297,12 +376,18 @@ def get_cached_process_metrics():
 # CHECK OPEN CRITICAL INCIDENT
 # ==================================================
 
+
 def critical_incident_exists():
+    """
+    Check whether an open critical incident exists.
+
+    Fail safely: if the database check fails, do not
+    create another incident.
+    """
 
     db = SessionLocal()
 
     try:
-
         return (
             db.query(Incident)
             .filter(
@@ -314,22 +399,30 @@ def critical_incident_exists():
         )
 
     except Exception as error:
-
         logger.exception(
             f"Incident status check failed: {error}"
         )
 
-        return False
+        # Fail closed: prevent incident creation when
+        # the existing incident status cannot be checked.
+        return True
 
     finally:
         db.close()
-
 
 # ==================================================
 # GET RECENT EVIDENCE
 # ==================================================
 
+
 def get_recent_evidence(limit=10):
+    """
+    Collect existing files associated with recent
+    CREATE, MODIFY, and RENAME events.
+
+    Only files inside the configured monitoring paths
+    are considered. Original files are never modified.
+    """
 
     db = SessionLocal()
 
@@ -342,12 +435,18 @@ def get_recent_evidence(limit=10):
 
         recent_events = (
             db.query(FileEvent)
+            .filter(
+                FileEvent.event_type.in_(
+                    ["CREATE", "MODIFY", "RENAME"]
+                )
+            )
             .order_by(FileEvent.id.desc())
             .limit(100)
             .all()
         )
 
         evidence = []
+        seen_paths = set()
 
         for item in recent_events:
 
@@ -362,24 +461,71 @@ def get_recent_evidence(limit=10):
             if event_time < cutoff:
                 continue
 
-            if item.event_type not in (
-                "CREATE", "MODIFY", "RENAME"
-            ):
-                continue
-
             path = item.file_path
 
-            if path and path not in evidence:
-                evidence.append(path)
+            if not path:
+                continue
 
-            if len(evidence) >= limit:
-                break
+            source = Path(path)
+
+            try:
+               # Reject symbolic links before resolving the path.
+                if source.is_symlink():
+                    continue
+
+                resolved_source = source.resolve(strict=True)
+
+                # Only collect files from monitored directories.
+                if not any(
+                    resolved_source.is_relative_to(watch_path)
+                    for watch_path in WATCH_PATHS
+                ):
+                    continue
+
+                if not resolved_source.exists():
+                    continue
+
+                if not resolved_source.is_file():
+                    continue
+
+                if resolved_source.is_symlink():
+                    continue
+
+                if is_ignored_path(resolved_source):
+                    continue
+
+                normalized_path = str(
+                    resolved_source
+                ).casefold()
+
+                if normalized_path in seen_paths:
+                    continue
+
+                seen_paths.add(normalized_path)
+                evidence.append(str(resolved_source))
+
+                if len(evidence) >= limit:
+                    break
+
+            except (OSError, ValueError):
+                continue
+
+        logger.info(
+            f"Recent evidence collected: {len(evidence)} files."
+        )
 
         return evidence
 
+    except Exception as error:
+
+        logger.exception(
+            f"Evidence collection failed: {error}"
+        )
+
+        return []
+
     finally:
         db.close()
-
 
 # ==================================================
 # SAVE THREAT SCORE
@@ -439,6 +585,7 @@ def save_threat_score(
 # CREATE CRITICAL INCIDENT
 # ==================================================
 
+
 def create_critical_incident(
     score,
     level,
@@ -448,129 +595,150 @@ def create_critical_incident(
     process_metrics
 ):
     """
-    Create one open critical incident.
-    Copy available evidence without modifying originals.
+    Create one consistent critical incident.
+
+    Evidence is copied only. Original files are preserved.
     """
 
     if critical_incident_exists():
-
         alert_logger.warning(
             "An open critical incident already exists."
         )
+        return None
 
-        return
+    if SIMULATION_MODE is not True:
+        logger.warning(
+            "Incident evidence collection blocked: "
+            "simulation mode is disabled."
+        )
+        return None
 
+    # 1. Collect and copy evidence.
     evidence_files = get_recent_evidence()
-
     quarantined_files = []
 
     for file_path in evidence_files:
 
-        if quarantine_file(file_path):
-            quarantined_files.append(file_path)
+        quarantine_path = quarantine_file(file_path)
 
-    # Create incident details using existing response module.
+        if quarantine_path:
+            quarantined_files.append(quarantine_path)
+
+    # Do not create an incident without verified evidence.
+    if not quarantined_files:
+
+        logger.error(
+            "Critical incident creation stopped: "
+            "no evidence files were successfully quarantined."
+        )
+
+        return None
+
+    # 2. Create incident details.
     try:
-
         incident_details = create_incident(
-            score,
-            level,
-            modifications,
-            renames
+            score=score,
+            level=level,
+            modifications=modifications,
+            renames=renames,
+            evidence_files=quarantined_files,
+            process_metrics=process_metrics
         )
 
         if not incident_details:
-
             logger.error(
                 "Incident response module returned no incident."
             )
+            return None
 
-            return
+        incident_details["entropy"] = float(entropy_value)
 
     except Exception as error:
-
         logger.exception(
             f"Incident details creation failed: {error}"
         )
+        return None
 
-        return
-
+    # 3. Save incident and alert together.
     db = SessionLocal()
 
     try:
-
         incident_record = Incident(
-            timestamp=datetime.now().isoformat(),
-            level=level,
-            score=score,
-            modifications=modifications,
-            renames=renames,
-            description=(
-                "Potential ransomware-like file activity detected. "
-                "System is operating in simulation mode."
+            timestamp=incident_details["timestamp"],
+            level=incident_details["level"],
+            score=incident_details["score"],
+            modifications=incident_details["modifications"],
+            renames=incident_details["renames"],
+            description=incident_details["description"],
+            evidence_files=json.dumps(
+                incident_details["evidence_files"],
+                ensure_ascii=False
             ),
-            evidence_files=json.dumps(quarantined_files),
             suspect_process_id=None,
-            status="OPEN"
+            status=incident_details["status"]
         )
 
         db.add(incident_record)
         db.flush()
 
+        database_incident_id = incident_record.id
+
         alert_record = Alert(
-            timestamp=datetime.now().isoformat(),
-            level=level,
-            score=score,
+            timestamp=incident_details["timestamp"],
+            level=incident_details["level"],
+            score=incident_details["score"],
             message=(
-                "Potential ransomware activity detected. "
+                "Potential ransomware-like file activity detected. "
+                f"Entropy={entropy_value}, "
                 f"CPU spike={process_metrics['cpu_spike']}%, "
                 f"unknown processes={process_metrics['unknown_process']}."
             ),
             status="OPEN",
-            incident_id=incident_record.id
+            incident_id=database_incident_id
         )
 
         db.add(alert_record)
         db.commit()
 
         logger.warning(
-            f"Critical incident saved: ID={incident_record.id}"
+            f"Critical incident saved: "
+            f"Database ID={database_incident_id}, "
+            f"Report UUID={incident_details['incident_id']}"
         )
 
     except Exception as error:
-
         db.rollback()
-
         logger.exception(
             f"Incident database saving failed: {error}"
         )
-
-        return
+        return None
 
     finally:
         db.close()
 
-    # Generate reports.
+    # 4. Generate JSON and CSV reports.
     try:
-
         REPORTS_DIR.mkdir(
             parents=True,
             exist_ok=True
         )
 
-        generate_json_report(incident_details)
-        generate_csv_report(incident_details)
+        json_path = generate_json_report(incident_details)
+        csv_path = generate_csv_report(incident_details)
 
         logger.info(
-            "Incident JSON and CSV reports generated."
+            f"Incident JSON report generated: {json_path}"
+        )
+        logger.info(
+            f"Incident CSV report generated: {csv_path}"
         )
 
     except Exception as error:
-
         logger.exception(
             f"Incident report generation failed: {error}"
         )
 
+    # 5. Record audit logs.
     alert_logger.critical(
         f"CRITICAL INCIDENT DETECTED. Score={score}"
     )
@@ -579,37 +747,23 @@ def create_critical_incident(
         "Incident creation and evidence collection completed."
     )
 
+    return incident_details
+
 
 # ==================================================
 # THREAT ANALYSIS
 # ==================================================
 
+
 def analyze_threat():
 
     try:
 
-        # Get recent file activity.
+        # Get recent file activity within the analysis window.
         modifications, renames = get_event_counts()
 
-        # Get latest stored file entropy.
-        db = SessionLocal()
-
-        try:
-
-            latest_event = (
-                db.query(FileEvent)
-                .order_by(FileEvent.id.desc())
-                .first()
-            )
-
-            entropy_value = (
-                latest_event.entropy or 0.0
-                if latest_event
-                else 0.0
-            )
-
-        finally:
-            db.close()
+        # Calculate average entropy of recently modified/renamed files.
+        entropy_value = get_average_file_entropy()
 
         # Get cached process metrics.
         process_metrics = get_cached_process_metrics()
@@ -629,7 +783,7 @@ def analyze_threat():
             f"Threat analysis: "
             f"Modifications={modifications}, "
             f"Renames={renames}, "
-            f"Entropy={entropy_value}, "
+            f"Average Entropy={entropy_value}, "
             f"CPU={process_metrics['cpu_spike']}, "
             f"Unknown={process_metrics['unknown_process']}, "
             f"Score={score}, Level={level}"
@@ -679,7 +833,6 @@ def analyze_threat():
 
         return None
 
-
 # ==================================================
 # FILE MONITOR EVENT HANDLER
 # ==================================================
@@ -726,8 +879,9 @@ class FileMonitor(FileSystemEventHandler):
 # ==================================================
 
 
+
 def start_monitor(path):
-    global _observer, _process_thread
+    global _observer, _process_thread, _process_monitor_healthy
 
     monitor_path = Path(path).resolve()
 
@@ -749,68 +903,194 @@ def start_monitor(path):
 
     with _monitor_lock:
 
-        # Prevent duplicate monitoring.
-        if _observer is not None and _observer.is_alive():
+        if (
+            _observer is not None and _observer.is_alive()
+        ) or (
+            _process_thread is not None
+            and _process_thread.is_alive()
+        ):
             logger.info("RDRS monitoring is already running.")
             return
 
         _process_stop.clear()
 
-        _process_thread = threading.Thread(
-            target=process_monitor_loop,
-            daemon=True,
-            name="RDRS-Process-Monitor"
-        )
+        with _process_metrics_lock:
+            _process_monitor_healthy = False
 
-        _process_thread.start()
+        try:
+            _observer = Observer()
 
-        _observer = Observer()
+            _observer.schedule(
+                FileMonitor(),
+                str(monitor_path),
+                recursive=True
+            )
 
-        _observer.schedule(
-            FileMonitor(),
-            str(monitor_path),
-            recursive=True
-        )
+            _observer.start()
 
-        _observer.start()
+            _process_thread = threading.Thread(
+                target=process_monitor_loop,
+                daemon=True,
+                name="RDRS-Process-Monitor"
+            )
 
-        logger.info(
-            f"RDRS file monitoring started: {monitor_path}"
-        )
+            _process_thread.start()
 
-        logger.info(
-            f"Simulation mode: {SIMULATION_MODE}"
-        )
+            write_monitor_heartbeat()
 
+            logger.info(
+                f"RDRS file monitoring started: {monitor_path}"
+            )
 
+            logger.info(
+                f"Simulation mode: {SIMULATION_MODE}"
+            )
+
+        except Exception:
+            _process_stop.set()
+
+            if _observer is not None and _observer.is_alive():
+                _observer.stop()
+                _observer.join(timeout=5)
+
+            if (
+                _process_thread is not None
+                and _process_thread.is_alive()
+            ):
+                _process_thread.join(timeout=5)
+
+            observer_stopped = (
+                _observer is None or not _observer.is_alive()
+            )
+
+            process_thread_stopped = (
+                _process_thread is None
+                or not _process_thread.is_alive()
+            )
+
+            if observer_stopped:
+                _observer = None
+
+            if process_thread_stopped:
+                _process_thread = None
+
+            if observer_stopped and process_thread_stopped:
+                try:
+                    MONITOR_STATUS_FILE.unlink(missing_ok=True)
+                except OSError as error:
+                    logger.warning(
+                        f"Could not remove monitor heartbeat: {error}"
+                    )
+            else:
+                logger.warning(
+                    "Startup rollback is incomplete. "
+                    "Heartbeat file preserved."
+                )
+
+            raise
+
+     
+        
 def stop_monitor():
     global _observer, _process_thread
 
     with _monitor_lock:
 
+        # Stop the file-monitoring observer.
         if _observer is not None:
-            _observer.stop()
-            _observer.join(timeout=5)
-            _observer = None
 
+            if _observer.is_alive():
+                _observer.stop()
+                _observer.join(timeout=5)
+
+            if _observer.is_alive():
+                logger.warning(
+                    "File observer did not stop within 5 seconds."
+                )
+            else:
+                _observer = None
+
+        # Signal the process-monitoring thread to stop.
         _process_stop.set()
 
         if _process_thread is not None:
-            _process_thread.join(timeout=5)
-            _process_thread = None
 
-        logger.info("RDRS monitoring stopped.")
+            if _process_thread.is_alive():
+                _process_thread.join(timeout=5)
+
+            if _process_thread.is_alive():
+                logger.warning(
+                    "Process-monitoring thread did not stop "
+                    "within 5 seconds."
+                )
+            else:
+                _process_thread = None
+
+        # Remove heartbeat only after both components stop.
+        observer_stopped = (
+            _observer is None or not _observer.is_alive()
+        )
+
+        process_thread_stopped = (
+            _process_thread is None
+            or not _process_thread.is_alive()
+        )
+
+        if observer_stopped and process_thread_stopped:
+
+            try:
+                MONITOR_STATUS_FILE.unlink(missing_ok=True)
+
+            except OSError as error:
+                logger.warning(
+                    f"Could not remove monitor heartbeat: {error}"
+                )
+
+            logger.info("RDRS monitoring stopped.")
+
+        else:
+            logger.warning(
+                "RDRS monitoring shutdown is incomplete. "
+                "Heartbeat file preserved."
+            )
+            
+            
 def get_monitor_status():
-    observer_running = (
-        _observer is not None and _observer.is_alive()
-    )
+    """
+    Read shared heartbeat and report independent monitoring health.
+    """
+    try:
+        if not MONITOR_STATUS_FILE.exists():
+            return {
+                "file_monitor_running": False,
+                "process_monitor_running": False
+            }
 
-    process_running = (
-        _process_thread is not None
-        and _process_thread.is_alive()
-    )
+        status = json.loads(
+            MONITOR_STATUS_FILE.read_text(encoding="utf-8")
+        )
 
-    return {
-        "file_monitor_running": observer_running,
-        "process_monitor_running": process_running
-    }
+        heartbeat_age = time.time() - float(
+            status["last_heartbeat"]
+        )
+
+        heartbeat_fresh = 0 <= heartbeat_age <= 30
+
+        return {
+            "file_monitor_running": (
+                status.get("file_monitor_running") is True
+                and heartbeat_fresh
+            ),
+            "process_monitor_running": (
+                status.get("process_monitor_running") is True
+                and heartbeat_fresh
+            )
+        }
+
+    except (OSError, ValueError, KeyError, TypeError):
+        return {
+            "file_monitor_running": False,
+            "process_monitor_running": False
+        }
+        
+        

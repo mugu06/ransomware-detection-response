@@ -137,10 +137,16 @@ class Process(Base):
         Float,
         default=0.0
     )
-
+    
     memory_rss = Column(
         Integer,
         nullable=True
+    )
+
+    disk_write_bytes = Column(
+        Integer,
+        nullable=True,
+        default=0
     )
 
     timestamp = Column(
@@ -305,4 +311,35 @@ class Incident(Base):
     __table_args__ = (
         Index("ix_incidents_timestamp", "timestamp"),
         Index("ix_incidents_status", "status"),
+    )
+
+# ==================================================
+# 6. SYSTEM METRICS TABLE
+# ==================================================
+
+class SystemMetric(Base):
+
+    __tablename__ = "system_metrics"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    # Overall CPU usage of the computer (0–100%).
+    cpu_percent = Column(
+        Float,
+        nullable=False,
+        default=0.0
+    )
+
+    timestamp = Column(
+        String,
+        default=current_timestamp,
+        nullable=False
+    )
+
+    __table_args__ = (
+        Index("ix_system_metrics_timestamp", "timestamp"),
     )

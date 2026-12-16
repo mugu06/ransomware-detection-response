@@ -1,6 +1,7 @@
 
-import json
 import csv
+import json
+import re
 
 from pathlib import Path
 
@@ -21,12 +22,51 @@ def get_reports_directory():
     return reports_dir
 
 
+def get_report_filename(incident, extension):
+    """
+    Generate a unique filename for each incident.
+
+    Uses the incident UUID when available to avoid
+    overwriting reports from previous incidents.
+    """
+
+    incident_id = str(
+        incident.get("incident_id", "unknown")
+    )
+
+    timestamp = str(
+        incident.get("timestamp", "unknown")
+    )
+
+    # Make the timestamp safe for Windows filenames.
+    safe_timestamp = re.sub(
+        r"[^a-zA-Z0-9_-]",
+        "_",
+        timestamp
+    )
+
+    safe_id = re.sub(
+        r"[^a-zA-Z0-9_-]",
+        "_",
+        incident_id
+    )
+
+    return (
+        f"incident_{safe_timestamp}_{safe_id}.{extension}"
+    )
+
+
 def generate_json_report(incident):
-    """Generate a JSON incident report."""
+    """Generate a unique JSON incident report."""
 
     reports_dir = get_reports_directory()
 
-    report_path = reports_dir / "incident_report.json"
+    filename = get_report_filename(
+        incident,
+        "json"
+    )
+
+    report_path = reports_dir / filename
 
     with report_path.open(
         "w",
@@ -44,19 +84,28 @@ def generate_json_report(incident):
 
 
 def generate_csv_report(incident):
-    """Generate a CSV incident report."""
+    """Generate a unique CSV incident report."""
 
     reports_dir = get_reports_directory()
 
-    report_path = reports_dir / "incident_report.csv"
+    filename = get_report_filename(
+        incident,
+        "csv"
+    )
 
-    # Store nested values such as lists and dictionaries as JSON.
+    report_path = reports_dir / filename
+
+    # Convert nested values into JSON strings.
     csv_data = {}
 
     for key, value in incident.items():
 
         if isinstance(value, (dict, list)):
-            csv_data[key] = json.dumps(value)
+            csv_data[key] = json.dumps(
+                value,
+                ensure_ascii=False
+            )
+
         else:
             csv_data[key] = value
 

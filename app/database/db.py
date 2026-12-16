@@ -1,13 +1,14 @@
+
 from pathlib import Path
 
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
 
+
 # --------------------------------------------------
 # PROJECT PATHS
 # --------------------------------------------------
 
-# Project root: rdrs/
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DATA_DIR = BASE_DIR / "data"
@@ -16,6 +17,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DATABASE_PATH = DATA_DIR / "rdrs.db"
 
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
+
 
 # --------------------------------------------------
 # DATABASE ENGINE
@@ -38,8 +40,11 @@ SessionLocal = sessionmaker(
 # DATABASE INITIALIZATION
 # --------------------------------------------------
 
-
 def init_db():
+    """
+    Initialize database tables and safely migrate
+    missing columns without deleting existing records.
+    """
 
     from app.database.models import Base
 
@@ -58,6 +63,7 @@ def init_db():
             "cpu_percent": "FLOAT",
             "memory_percent": "FLOAT",
             "memory_rss": "INTEGER",
+            "disk_write_bytes": "INTEGER",
             "timestamp": "TEXT"
         },
         "alerts": {
@@ -72,7 +78,7 @@ def init_db():
         }
     }
 
-    # First, migrate existing tables.
+    # Migrate existing tables first.
     with engine.begin() as connection:
 
         inspector = inspect(connection)
@@ -103,6 +109,7 @@ def init_db():
                         f"{table_name}.{column_name}"
                     )
 
+    # Create any missing tables, including system_metrics.
     Base.metadata.create_all(bind=engine)
 
     print("Database initialized successfully.")

@@ -1,38 +1,29 @@
 
 from pathlib import Path
 
-from app.detectors.file_monitor import (
-    quarantine_file,
-    QUARANTINE_DIR
-)
+import app.detectors.file_monitor as fm
 
 
-def test_quarantine_file():
+def test_quarantine_file(tmp_path, monkeypatch):
+    sandbox = tmp_path / "sandbox"
+    quarantine = tmp_path / "quarantine"
 
-    sandbox = Path("data/sandbox").resolve()
-    sandbox.mkdir(parents=True, exist_ok=True)
+    sandbox.mkdir()
 
-    test_file = sandbox / "YOUR_TEST_FILE.txt"
+    test_file = sandbox / "safe_test.txt"
+    original_content = "Harmless RDRS quarantine test."
+    test_file.write_text(original_content, encoding="utf-8")
 
-    # Create a harmless test file.
-    test_file.write_text(
-        "This is a safe RDRS quarantine test.",
-        encoding="utf-8"
-    )
+    monkeypatch.setattr(fm, "QUARANTINE_DIR", quarantine)
+    monkeypatch.setattr(fm, "SIMULATION_MODE", True)
 
-    # Copy the file into quarantine.
-    result = quarantine_file(test_file)
+    result = fm.quarantine_file(test_file)
 
-    # Find the copied file.
-    copied_files = list(
-        QUARANTINE_DIR.glob("YOUR_TEST_FILE_*")
-    )
+    copied_files = list(quarantine.glob("safe_test_*"))
 
-    # Verify all three conditions.
-    assert result is True
+    assert result is not None
+    assert Path(result).exists()
     assert test_file.exists()
-    assert len(copied_files) > 0
-
-    print("Quarantine successful:", result)
-    print("Original file exists:", test_file.exists())
-    print("Copy exists:", len(copied_files) > 0)
+    assert test_file.read_text(encoding="utf-8") == original_content
+    assert len(copied_files) == 1
+    assert copied_files[0].read_text(encoding="utf-8") == original_content

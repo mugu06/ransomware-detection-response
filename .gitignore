@@ -1,7 +1,38 @@
+
+# Python virtual environment
 .venv/
+
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Pytest
 .pytest_cache/
+
+# Coverage
 .coverage
+.coverage.*
+
+# Local database
 data/rdrs.db
+
+# Logs
 logs/*.log
+logs/*.zip
+logs/monitor_status.json
+
+# Backup files
+*.backup
+*.bak
+*.old
+
+# Local monitoring test files
+data/sandbox/*
+
+# Local quarantine evidence
+data/quarantine/*
+
+# Locally generated reports
+generated_reports/*
+
+tests/tempCodeRunnerFile.py
