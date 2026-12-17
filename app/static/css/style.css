@@ -2323,3 +2323,128 @@ select:focus-visible {
         #1f3558 100%
     ) !important;
 }
+
+/* Closed incident status label */
+.incident-closed-label {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+
+/* ==========================================================
+   INCIDENT ACTION BUTTONS - OPEN / CLOSED
+   ========================================================== */
+
+/* OPEN incident - visible blue action button */
+.incident-close-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 36px;
+    padding: 8px 14px;
+
+    color: #75c3ff !important;
+    background: linear-gradient(
+        135deg,
+        rgba(35, 112, 205, 0.30),
+        rgba(20, 65, 125, 0.45)
+    ) !important;
+
+    border: 1px solid rgba(85, 170, 255, 0.65) !important;
+    border-radius: 8px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
+    white-space: nowrap;
+
+    box-shadow: 0 0 10px rgba(85, 170, 255, 0.10);
+
+    transition: all 0.2s ease;
+}
+
+.incident-close-button:hover:not(:disabled) {
+    color: #ffffff !important;
+
+    background: linear-gradient(
+        135deg,
+        #2478c9,
+        #15549a
+    ) !important;
+
+    border-color: #75c3ff !important;
+
+    box-shadow: 0 0 15px rgba(85, 170, 255, 0.30);
+
+    transform: translateY(-1px);
+}
+
+.incident-close-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* CLOSED incident - green status label */
+.incident-closed-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+    padding: 6px 13px;
+
+    color: #55e6a5;
+    background: rgba(31, 184, 102, 0.14);
+
+    border: 1px solid rgba(53, 212, 154, 0.45);
+    border-radius: 8px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+
+    white-space: nowrap;
+
+    box-shadow: 0 0 10px rgba(53, 212, 154, 0.08);
+}
+
+/* SEVERITY BADGES */
+
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border: 1px solid transparent;
+}
+
+.severity-normal {
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: rgba(53, 212, 154, 0.3);
+}
+
+.severity-warning {
+  color: var(--yellow);
+  background: var(--yellow-soft);
+  border-color: rgba(245, 196, 81, 0.3);
+}
+
+.severity-critical {
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: rgba(251, 100, 116, 0.3);
+}

@@ -4,81 +4,111 @@
 
 The **Ransomware Detection and Response System (RDRS)** is a Python-based defensive security application designed to monitor file-system activity, analyze suspicious behavior, identify potential ransomware indicators, and generate security incidents.
 
-The system combines real-time file monitoring, file entropy analysis, process monitoring, threat scoring, incident management, and a web-based dashboard.
+The system combines real-time file monitoring, Shannon entropy analysis, process monitoring, threat scoring, incident management, evidence preservation, REST API access, and a web-based dashboard.
 
-RDRS is configured to operate in **simulation mode** during development and testing. Its monitoring scope is restricted to the dedicated testing sandbox by default.
+RDRS operates in **simulation mode** during development and testing. Its default monitoring scope is restricted to the configured testing sandbox.
 
 ## 2. Project Objectives
 
 - Monitor file-system activity in real time.
-- Identify suspicious file modifications, renames, and other activity.
+- Identify suspicious file modifications and renames.
 - Calculate Shannon entropy to identify potentially encrypted files.
 - Collect process-related metrics.
 - Analyze activity using configurable detection thresholds.
-- Generate threat scores and security alerts.
+- Calculate threat scores and generate security alerts.
 - Create and manage security incidents.
 - Preserve evidence through simulation-mode quarantine handling.
 - Provide REST API access to monitoring and incident information.
-- Generate JSON and CSV incident reports.
+- Generate JSON and CSV reports.
 - Maintain structured application and audit logs.
 
 ## 3. Key Features
 
 ### Real-Time File Monitoring
-Monitors the configured directory for file-system events using Watchdog.
+Uses Watchdog to monitor configured directories for file-system activity.
 
 ### Entropy Analysis
 Uses Shannon entropy to help identify files with unusually high randomness, which may indicate encryption.
 
 ### Process Monitoring
-Collects process information and metrics using psutil.
+Collects process information and system metrics using psutil.
 
 ### Threat Analysis
 Analyzes file activity, entropy, and process-related indicators within a configurable time window.
 
 ### Threat Scoring
-Combines detection indicators to help assess suspicious activity and assign threat levels.
+Combines weighted detection indicators to calculate a threat score between 0 and 100.
 
-### Incident Response
-Creates incident records, tracks evidence, and supports simulation-mode quarantine handling.
+### Incident and Alert Management
+Creates security incidents and alerts when suspicious activity reaches the configured threat level. Supports incident filtering, pagination, and incident closure. Closing an incident also closes its associated OPEN alerts.
+
+### Evidence Preservation
+Supports simulation-mode quarantine handling. Original files are preserved during simulation testing.
 
 ### Database Storage
 Uses SQLite and SQLAlchemy to store monitoring events, process information, alerts, and incidents.
 
 ### REST API
-Uses FastAPI to expose application functionality and monitoring information.
+Uses FastAPI to expose monitoring, incident, alert, and reporting functionality.
 
 ### Dashboard
-Provides a web-based interface using HTML, CSS, and JavaScript.
+Provides a web-based interface built with HTML, CSS, and JavaScript.
 
 ### Report Generation
-Generates JSON and CSV reports containing incident information.
+Generates JSON and CSV reports for threat scores and incident information.
 
 ### Structured Logging
-Uses Loguru to maintain separate system, error, event, alert, and audit logs.
+Uses Loguru to maintain application, error, event, alert, and audit logs.
 
+## 4. System Architecture
 
 ```mermaid
 flowchart TD
-    A["RDRS Application"] --> B["File Monitoring"]
-    A --> C["Process Monitoring"]
-    B --> D["Detection Engine"]
-    C --> D
-    D --> E["Threat Analyzer"]
-    E --> F["Threat Score and Alerts"]
-    F --> G["Incident Response"]
+    A["config.yaml"] --> B["RDRS Application"]
+    B --> C["File Monitoring"]
+    B --> D["Process Monitoring"]
+    C --> E["Detection and Analysis Engine"]
+    D --> E
+    E --> F["Threat Scoring"]
+    F --> G["Alerts and Incidents"]
     G --> H[("SQLite Database")]
-    G --> I["Quarantine - Simulation Mode"]
+    G --> I["Simulation-mode Evidence Handling"]
     H --> J["Report Generator"]
     J --> K["JSON and CSV Reports"]
     H --> L["FastAPI"]
-    L --> M["Dashboard"]
+    L --> M["Web Dashboard"]
     L --> N["REST API"]
-    O["config.yaml"] --> A
-    P["Loguru"] --> Q["Application Logs"]
+    B --> O["Loguru Logging"]
+    O --> P["Application Logs"]
 ```
 
-## 5. Technologies Used
+## 5. Threat Scoring
+
+RDRS combines the following indicators using configurable weights:
+
+| Indicator | Weight |
+|---|---:|
+| File modifications | 40 |
+| File renames | 30 |
+| High entropy | 25 |
+| CPU spike | 15 |
+| Unknown process | 10 |
+
+The calculated score is capped at 100.
+
+### Threat Levels
+
+| Threat level | Score |
+|---|---:|
+| NORMAL | Below 40 |
+| WARNING | 40–69 |
+| CRITICAL | 70–100 |
+
+Detection thresholds and the analysis window are configurable through `config.yaml`.
+
+File modification thresholds are based on distinct monitored file paths within the analysis window.
+
+## 6. Technologies Used
 
 | Technology | Purpose |
 |---|---|
@@ -91,57 +121,44 @@ flowchart TD
 | Uvicorn | API server |
 | Loguru | Application logging |
 | PyYAML | Configuration management |
+| HTML, CSS, JavaScript | Dashboard |
 | Pytest | Automated testing |
 | pytest-cov | Code coverage |
+| Docker | Containerized API deployment |
 
-## 6. Project Structure
+## 7. Project Structure
 
 ```text
 Project3/
-│
 ├── app/
 │   ├── api/
 │   │   └── main.py
 │   ├── core/
-│   │   ├── config.py
-│   │   ├── entropy.py
-│   │   └── logger.py
 │   ├── dashboard/
 │   │   └── index.html
 │   ├── database/
-│   │   ├── db.py
-│   │   └── models.py
 │   ├── detectors/
-│   │   ├── detection_engine.py
-│   │   ├── entropy_analyzer.py
-│   │   ├── file_monitor.py
-│   │   ├── process_monitor.py
-│   │   └── threat_analyzer.py
 │   ├── reports/
-│   │   ├── incident_response.py
-│   │   └── report_generator.py
 │   ├── static/
 │   │   ├── css/
-│   │   │   └── style.css
 │   │   └── js/
-│   │       └── dashboard.js
 │   └── main.py
-│
 ├── data/
 │   ├── sandbox/
 │   ├── quarantine/
 │   └── rdrs.db
-│
 ├── generated_reports/
 ├── logs/
 ├── tests/
 ├── config.yaml
+├── docker-compose.yml
+├── Dockerfile
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## 7. Installation
+## 8. Installation
 
 ### Prerequisites
 
@@ -149,8 +166,9 @@ Project3/
 - Python 3.11
 - pip
 - PowerShell
+- Docker Desktop with Docker Compose
 
-### Step 1: Clone or download the project
+### Step 1: Open the project
 
 Open PowerShell in the project directory.
 
@@ -172,7 +190,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-## 8. Configuration
+## 9. Configuration
 
 RDRS uses `config.yaml` for application configuration.
 
@@ -201,26 +219,27 @@ trusted_processes: []
 trusted_process_names: []
 ```
 
-**Safety note:** The application currently requires `simulation_mode: true`. The monitoring service refuses to start if simulation mode is disabled.
+**Safety note:** Keep `simulation_mode: true` for development and testing. The monitoring service is designed to refuse startup if simulation mode is disabled.
 
-The default monitoring scope is `data/sandbox`. Use a dedicated testing directory when evaluating the application.
+The default monitoring scope is `data/sandbox`. Use harmless sample files for testing.
 
-## 9. Running the Application
+## 10. Running the Application
 
-Activate the virtual environment before starting the application.
+The current development deployment uses Docker for the API and dashboard, while the monitoring process runs natively on Windows.
 
-### Start the monitoring service
+### Step 1: Start the API and dashboard using Docker
 
-Open the first PowerShell terminal:
+Open PowerShell in the project directory.
+
+Run:
 
 ```powershell
-python -m app.main
+docker compose up -d --build rdrs
 ```
 
-The monitoring service initializes the database and begins monitoring the configured sandbox.
+This builds and starts the API container without starting a separate Docker monitoring container.
 
-Press `Ctrl+C` to stop the service.
-### Start the REST API and Dashboard
+### Step 2: Start the native Windows monitoring process
 
 Open a second PowerShell terminal in the project directory.
 
@@ -230,64 +249,110 @@ Activate the virtual environment:
 .\.venv\Scripts\Activate
 ```
 
-Start the API server:
+Start monitoring:
 
 ```powershell
-uvicorn app.api.main:app --reload
+python -m app.main
 ```
 
-Open the dashboard:
+Keep this terminal running while monitoring is required.
+
+Press `Ctrl+C` in this terminal to stop native monitoring.
+
+### Step 3: Open the dashboard
+
+Open:
 
 http://127.0.0.1:8000/
 
-API documentation:
+### Step 4: Open API documentation
 
 http://127.0.0.1:8000/docs
 
-Health check:
+### Step 5: Check application health
 
 http://127.0.0.1:8000/health
 
+### Docker management
 
-## 10. Running Automated Tests
-
-Run the complete test suite:
-
-```powershell
-python -m pytest -v
-```
-
-Run tests with code coverage:
+Check running containers:
 
 ```powershell
-python -m pytest --cov=app --cov-report=term-missing
+docker compose ps
 ```
 
-### Verified Test Results
+View API logs:
 
-Latest verified project test results:
+```powershell
+docker compose logs -f rdrs
+```
+
+Stop the API container:
+
+```powershell
+docker compose stop rdrs
+```
+
+Start it again:
+
+```powershell
+docker compose start rdrs
+```
+
+**Important:** Do not use commands that remove Docker volumes or delete the project database. The project uses persistent local folders for database records, reports, logs, and evidence.
+
+## 11. REST API and Dashboard
+
+The application provides API functionality for:
+
+- Application health and monitoring status.
+- File-system events and threat scores.
+- Security alerts.
+- Incident listing and filtering.
+- Incident pagination.
+- Incident closure.
+- Report generation and downloading.
+
+The incident close endpoint is:
+
+```text
+PATCH /incidents/{incident_id}/close
+```
+
+Expected behavior:
+
+- Returns HTTP 200 when an OPEN incident is successfully closed.
+- Returns HTTP 404 when the incident does not exist.
+- Returns HTTP 409 when the incident is already closed.
+- Sets the incident's closure timestamp.
+- Closes associated OPEN alerts.
+
+API documentation is available at:
+
+http://127.0.0.1:8000/docs
+
+### Latest Verified Test and Coverage Results
 
 | Metric | Result |
 |---|---:|
-| Total tests passed | 155 |
+| Total tests passed | 184 |
 | Failed tests | 0 |
-| Overall code coverage | 92% |
-| Total statements | 1,057 |
-| Uncovered statements | 89 |
+| Execution time | 5.79 seconds |
+| Overall code coverage | 94% |
+| Total statements | 1,127 |
+| Covered statements | 1,065 |
+| Missed statements | 62 |
 
-Some important modules have achieved 100% coverage, including:
+The project achieved 94% overall code coverage,
+exceeding the assignment's minimum requirement of 90%.
 
-- Entropy analysis
-- Database initialization
-- Database models
-- Detection engine
-- Threat analyzer
-- Incident response
-- Report generator
+The test suite covers API endpoints, file monitoring,
+threat analysis, incident management, database operations,
+reporting, configuration, and related components.
 
-Coverage represents executed code during testing; it does not guarantee the absence of defects.
-
-## 11. Logging and Monitoring
+Coverage represents executed code during testing;
+it does not guarantee the absence of defects.
+## 13. Logging and Monitoring
 
 RDRS maintains five categories of application logs:
 
@@ -303,22 +368,22 @@ Log files are process-specific, with filenames containing the process ID.
 
 Loguru is configured with:
 
-- 1 MB file rotation
-- Automatic ZIP compression of rotated logs
-- Retention policies
-- UTF-8 encoding
+- 1 MB file rotation.
+- ZIP compression of rotated logs.
+- Retention policies.
+- UTF-8 encoding.
 
-Logs are stored in the `logs/` directory. Existing logs should be preserved when investigating incidents or reviewing application behavior.
+Logs are stored in the `logs/` directory. Preserve existing logs when investigating incidents or reviewing application behavior.
 
-## 12. Reports and Evidence
+## 14. Reports and Evidence
 
-Generated incident reports are stored in:
+Generated reports are stored in:
 
 ```text
 generated_reports/
 ```
 
-Supported report formats:
+Supported formats:
 
 - JSON
 - CSV
@@ -329,15 +394,17 @@ Application data and testing evidence are maintained in:
 data/
 ```
 
-The database is stored in:
+The SQLite database is stored in:
 
 ```text
 data/rdrs.db
 ```
 
-Quarantine and sandbox directories are used for controlled testing and evidence handling.
+The `data/quarantine/` directory stores simulation-mode evidence. The `data/sandbox/` directory is the default monitored testing location.
 
-## 13. Safety Considerations
+Preserve existing database records, quarantine evidence, and generated reports.
+
+## 15. Safety Considerations
 
 - RDRS is configured for simulation-mode operation.
 - Only the configured testing sandbox is monitored by default.
@@ -345,34 +412,41 @@ Quarantine and sandbox directories are used for controlled testing and evidence 
 - Use harmless sample files in the sandbox.
 - Preserve database records, audit logs, and incident evidence.
 - Review configuration changes before running the application.
+- Do not delete database files or quarantine evidence during normal testing.
 
-## 14. Screenshots and Demonstration
+## 16. Screenshots and Demonstration
 
-1. RDRS dashboard.
-2. File monitoring activity.
-3. Detection and threat scoring.
-4. Generated incident details.
-5. Quarantine or simulation response.
-6. JSON or CSV report output.
-7. Automated test results showing 92% coverage.
+The following screenshots and recordings provide evidence of the implemented RDRS functionality:
 
-## 15. Future Improvements
+1. Security Dashboard showing the Monitoring Overview.
+2. Recent File Activity showing monitored file-system events.
+3. Security Alerts and Incident Details.
+4. Incident Reports showing generated report information.
+5. NORMAL, WARNING, and CRITICAL threat-scoring demonstrations.
+6. Incident creation and incident closure.
+7. Linked alert closure when an incident is closed.
+8. Generated JSON and CSV reports.
+9. Automated test results showing the latest test execution and 94% code coverage.
+
+Only include screenshots and recordings of functionality that has actually been tested and demonstrated.
+
+## 17. Future Improvements
 
 - Improve detection accuracy using additional behavioral indicators.
 - Add advanced anomaly detection.
-- Improve dashboard visualization and incident filtering.
 - Introduce centralized log management.
 - Add configurable notification mechanisms.
 - Improve cross-platform compatibility.
-- Add containerized deployment and automated deployment workflows.
+- Add additional dashboard visualizations.
+- Introduce automated deployment workflows.
 
-## 16. Conclusion
+## 18. Conclusion
 
-RDRS demonstrates a modular approach to defensive ransomware monitoring and response. It combines file-system monitoring, entropy analysis, process monitoring, threat assessment, incident management, structured logging, and reporting in one application.
+RDRS demonstrates a modular approach to defensive ransomware monitoring and response. It combines file-system monitoring, entropy analysis, process monitoring, threat assessment, incident management, structured logging, and reporting.
 
 The project emphasizes controlled testing, evidence preservation, modular design, and automated verification.
 
-## 17. References
+## 19. References
 
 - Python Documentation: https://docs.python.org/3/
 - FastAPI Documentation: https://fastapi.tiangolo.com/
@@ -381,3 +455,4 @@ The project emphasizes controlled testing, evidence preservation, modular design
 - psutil Documentation: https://psutil.readthedocs.io/
 - Pytest Documentation: https://docs.pytest.org/
 - Loguru Documentation: https://loguru.readthedocs.io/
+- Docker Compose Documentation: https://docs.docker.com/compose/

@@ -1,4 +1,3 @@
-
 services:
   rdrs:
     build: .
@@ -12,4 +11,5 @@ services:
       - ./config.yaml:/app/config.yaml:ro
     environment:
       PYTHONUNBUFFERED: "1"
+      TZ: Asia/Kolkata
     restart: unless-stopped

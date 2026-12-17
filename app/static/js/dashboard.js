@@ -350,6 +350,20 @@ function updateEvents(data) {
   });
 }
 
+
+function addSeverityBadge(row, level) {
+  const cell = document.createElement("td");
+  const badge = document.createElement("span");
+
+  const severity = String(level || "NORMAL").toUpperCase();
+
+  badge.className = `severity-badge severity-${severity.toLowerCase()}`;
+  badge.textContent = severity;
+
+  cell.appendChild(badge);
+  row.appendChild(cell);
+}
+
 /* ALERTS */
 
 function updateAlerts(data) {
@@ -377,7 +391,7 @@ function updateAlerts(data) {
   alerts.forEach((alert) => {
     const row = document.createElement("tr");
 
-    addCell(row, alert.level);
+    addSeverityBadge(row, alert.level);
     addCell(row, alert.message);
     addCell(row, alert.score);
     addCell(row, alert.status);
@@ -437,6 +451,37 @@ function buildIncidentsUrl() {
   return `/incidents?${params.toString()}`;
 }
 
+
+async function closeIncident(incidentId, button) {
+  const confirmed = window.confirm(
+    `Are you sure you want to close incident #${incidentId}?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Closing...";
+
+  try {
+    const result = await apiRequest(
+      `/incidents/${incidentId}/close`,
+      {
+        method: "PATCH",
+      }
+    );
+
+    showMessage(result.message || "Incident closed successfully.");
+
+    await loadIncidents();
+  } catch (error) {
+    showMessage(`Could not close incident: ${error.message}`);
+    button.disabled = false;
+    button.textContent = "Close Incident";
+  }
+}
+
 async function loadIncidents() {
   try {
     const data = await apiRequest(buildIncidentsUrl());
@@ -445,6 +490,7 @@ async function loadIncidents() {
     showMessage(`Could not load incidents: ${error.message}`);
   }
 }
+
 
 function buildReportsUrl() {
   const params = new URLSearchParams({
@@ -493,7 +539,7 @@ function updateIncidents(data) {
   body.replaceChildren();
 
   if (!incidents.length) {
-    setEmptyRow("incidents-table", 6, "No matching incidents found.");
+    setEmptyRow("incidents-table", 7, "No matching incidents found.");
     return;
   }
 
@@ -501,12 +547,33 @@ function updateIncidents(data) {
     const row = document.createElement("tr");
 
     addCell(row, incident.id);
-    addCell(row, incident.level);
+    addSeverityBadge(row, incident.level);
     addCell(row, incident.score);
     addCell(row, incident.description);
     addCell(row, incident.status);
     addCell(row, formatDate(incident.timestamp));
 
+    const actionCell = document.createElement("td");
+
+    if (String(incident.status).toUpperCase() === "OPEN") {
+      const closeButton = document.createElement("button");
+
+      closeButton.type = "button";
+      closeButton.className = "button incident-close-button";
+      closeButton.textContent = "CLOSE INCIDENT";
+      closeButton.dataset.incidentId = incident.id;
+
+      actionCell.appendChild(closeButton);
+    } else {
+      const closedLabel = document.createElement("span");
+
+      closedLabel.className = "incident-closed-label";
+      closedLabel.textContent = "✓ CLOSED";
+
+      actionCell.appendChild(closedLabel);
+    }
+
+    row.appendChild(actionCell);
     body.appendChild(row);
   });
 }
@@ -666,7 +733,17 @@ function setupNavigation() {
 document.addEventListener("DOMContentLoaded", () => {
   $("refresh-button").addEventListener("click", refreshDashboard);
   $("scan-button").addEventListener("click", runManualScan);
+  $("incidents-table").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-incident-id]");
 
+    if (!button) {
+      return;
+    }
+
+    const incidentId = button.dataset.incidentId;
+
+    closeIncident(incidentId, button);
+  });
   $("event-search").addEventListener("input", () => {
     state.currentEventPage = 1;
     loadEvents();
@@ -773,6 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
     state.currentIncidentPage = 1;
     loadIncidents();
   });
+
   $("incident-apply-filter").addEventListener("click", () => {
     const startDate = $("incident-start-date").value;
     const endDate = $("incident-end-date").value;

@@ -174,6 +174,7 @@ from types import SimpleNamespace
 
 
 def test_start_monitor_success(tmp_path, monkeypatch):
+
     class FakeObserver:
         def __init__(self):
             self.started = False
@@ -207,9 +208,11 @@ def test_start_monitor_success(tmp_path, monkeypatch):
 
     assert observer.started is True
     assert fm._process_thread.started is True
-
+    assert fm._analysis_thread.started is True
+    
     fm._observer = None
     fm._process_thread = None
+    fm._analysis_thread = None
     fm._process_stop.set()
 
 
@@ -221,7 +224,8 @@ def test_stop_monitor_clears_stopped_components(monkeypatch):
     monkeypatch.setattr(fm, "_observer", FakeComponent())
     monkeypatch.setattr(fm, "_process_thread", FakeComponent())
     monkeypatch.setattr(fm, "MONITOR_STATUS_FILE", Path("unused_status.json"))
-
+    monkeypatch.setattr(fm, "_analysis_thread", None)
+    
     removed = []
     monkeypatch.setattr(
         Path,
@@ -524,3 +528,61 @@ def test_create_critical_incident_survives_report_generation_failure(
 
     assert evidence.exists()
     assert quarantined.exists()
+
+def test_create_standalone_critical_alert_saves_alert(
+    isolated_incident_db
+):
+    TestSession = isolated_incident_db
+
+    alert_id = fm.create_standalone_critical_alert(
+        score=70,
+        entropy_value=3.97,
+        process_metrics={
+            "cpu_spike": 0.0,
+            "unknown_process": 0,
+        },
+    )
+
+    db = TestSession()
+    alert = db.query(Alert).filter(Alert.id == alert_id).one()
+
+    assert alert.level == "CRITICAL"
+    assert alert.score == 70
+    assert alert.status == "OPEN"
+    assert alert.incident_id is None
+    assert db.query(Incident).count() == 0
+
+    db.close()
+
+
+def test_create_standalone_critical_alert_prevents_duplicates(
+    isolated_incident_db
+):
+    TestSession = isolated_incident_db
+
+    first_id = fm.create_standalone_critical_alert(
+        score=70,
+        entropy_value=3.97,
+        process_metrics={
+            "cpu_spike": 0.0,
+            "unknown_process": 0,
+        },
+    )
+
+    second_id = fm.create_standalone_critical_alert(
+        score=75,
+        entropy_value=4.0,
+        process_metrics={
+            "cpu_spike": 0.0,
+            "unknown_process": 0,
+        },
+    )
+
+    db = TestSession()
+
+    assert first_id == second_id
+    assert db.query(Alert).count() == 1
+    assert db.query(Incident).count() == 0
+
+    db.close()
+

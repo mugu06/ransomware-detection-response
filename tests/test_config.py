@@ -128,3 +128,66 @@ def test_trusted_processes_are_normalized(tmp_path, monkeypatch):
     result = config.get_trusted_processes()
 
     assert result == {"python.exe", "cmd.exe"}
+
+
+def test_non_dictionary_yaml_is_rejected(tmp_path, monkeypatch):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text("- item1\n- item2\n", encoding="utf-8")
+    monkeypatch.setattr(config, "CONFIG_PATH", config_file)
+
+    with pytest.raises(RuntimeError, match="YAML dictionary"):
+        config.load_config()
+
+
+def test_non_dictionary_thresholds_are_rejected(tmp_path, monkeypatch):
+    write_config(
+        tmp_path,
+        monkeypatch,
+        {"thresholds": ["invalid"]}
+    )
+
+    with pytest.raises(RuntimeError, match="thresholds section"):
+        config.load_config()
+
+
+def test_invalid_yaml_is_wrapped_in_runtime_error(tmp_path, monkeypatch):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text("watch_paths: [invalid", encoding="utf-8")
+    monkeypatch.setattr(config, "CONFIG_PATH", config_file)
+
+    with pytest.raises(RuntimeError, match="Failed to load configuration"):
+        config.load_config()
+
+def test_missing_required_threshold_is_rejected(tmp_path, monkeypatch):
+    write_config(
+        tmp_path,
+        monkeypatch,
+        {"thresholds": {"modifications": 3}}
+    )
+
+    monkeypatch.setattr(
+        config,
+        "DEFAULT_CONFIG",
+        {
+            **config.DEFAULT_CONFIG,
+            "thresholds": {"modifications": 3},
+        }
+    )
+
+    with pytest.raises(ValueError, match="Missing detection threshold"):
+        config.load_config()
+@pytest.mark.parametrize(
+    "trusted_processes",
+    [[""], ["   "], [123]],
+)
+def test_invalid_trusted_process_entries_are_rejected(
+    tmp_path, monkeypatch, trusted_processes
+):
+    write_config(
+        tmp_path,
+        monkeypatch,
+        {"trusted_processes": trusted_processes}
+    )
+
+    with pytest.raises(ValueError, match="non-empty string"):
+        config.load_config()

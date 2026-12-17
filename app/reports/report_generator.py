@@ -23,38 +23,24 @@ def get_reports_directory():
 
 
 def get_report_filename(incident, extension):
-    """
-    Generate a unique filename for each incident.
-
-    Uses the incident UUID when available to avoid
-    overwriting reports from previous incidents.
-    """
-
-    incident_id = str(
-        incident.get("incident_id", "unknown")
+    report_type = str(
+        incident.get("report_type", "incident")
     )
 
-    timestamp = str(
-        incident.get("timestamp", "unknown")
+    report_id = str(
+        incident.get(
+            "score_id",
+            incident.get("incident_id", "unknown")
+        )
     )
 
-    # Make the timestamp safe for Windows filenames.
-    safe_timestamp = re.sub(
-        r"[^a-zA-Z0-9_-]",
-        "_",
-        timestamp
-    )
+    timestamp = str(incident.get("timestamp", "unknown"))
 
-    safe_id = re.sub(
-        r"[^a-zA-Z0-9_-]",
-        "_",
-        incident_id
-    )
+    safe_type = re.sub(r"[^a-zA-Z0-9_-]", "_", report_type)
+    safe_timestamp = re.sub(r"[^a-zA-Z0-9_-]", "_", timestamp)
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", report_id)
 
-    return (
-        f"incident_{safe_timestamp}_{safe_id}.{extension}"
-    )
-
+    return f"{safe_type}_{safe_timestamp}_{safe_id}.{extension}"
 
 def generate_json_report(incident):
     """Generate a unique JSON incident report."""

@@ -220,10 +220,13 @@ def get_event_counts():
 # PROCESS METRICS
 # --------------------------------------------------
 
+
 def get_process_metrics():
     """
     Retrieve system CPU and process information from SQLite.
 
+    Uses the composite index to efficiently retrieve the latest
+    saved record for each process ID in the analysis window.
     Does not start a new process scan.
     """
 
@@ -233,7 +236,6 @@ def get_process_metrics():
     db = SessionLocal()
 
     try:
-
         # Get the latest saved system-wide CPU measurement.
         system_metric = (
             db.query(SystemMetric.cpu_percent)
@@ -248,28 +250,58 @@ def get_process_metrics():
             else 0.0
         )
 
-        # Get the latest saved record for each process ID
-        # within the configured analysis window.
-        latest_process_ids = (
-            db.query(
-                func.max(Process.id).label("latest_id")
-            )
-            .filter(Process.timestamp >= window_start)
-            .group_by(Process.pid)
-            .subquery()
-        )
+        # Use the proven composite index to find the latest
+        # process record for each PID in the analysis window.
+
+        # Check whether the optimized composite index exists.
+        index_exists = db.execute(
+            text("""
+                SELECT 1
+                FROM sqlite_master
+                WHERE type = 'index'
+                  AND name = 'ix_processes_timestamp_pid_id'
+                LIMIT 1
+            """)
+        ).first() is not None
+
+        # Use the optimized query in the main database.
+        # Use the normal query in test databases without that index.
+        if index_exists:
+            process_query = text("""
+                SELECT MAX(id) AS latest_id
+                FROM processes
+                INDEXED BY ix_processes_timestamp_pid_id
+                WHERE timestamp >= :window_start
+                GROUP BY pid
+            """)
+        else:
+            process_query = text("""
+                SELECT MAX(id) AS latest_id
+                FROM processes
+                WHERE timestamp >= :window_start
+                GROUP BY pid
+            """)
+
+        latest_process_ids = db.execute(
+            process_query,
+            {"window_start": window_start}
+        ).fetchall()
+
+
+        latest_ids = [
+            row.latest_id
+            for row in latest_process_ids
+        ]
 
         recent_processes = (
             db.query(Process)
-            .join(
-                latest_process_ids,
-                Process.id == latest_process_ids.c.latest_id
-            )
+            .filter(Process.id.in_(latest_ids))
             .all()
+            if latest_ids
+            else []
         )
 
         # Count processes that are not in the trusted list.
-        # Missing or empty names are treated as "Unknown".
         unknown_process_count = 0
 
         if trusted_processes:
@@ -286,7 +318,6 @@ def get_process_metrics():
         }
 
     except Exception as error:
-
         print(f"Could not retrieve process metrics: {error}")
 
         return {
@@ -296,6 +327,8 @@ def get_process_metrics():
 
     finally:
         db.close()
+
+
 # --------------------------------------------------
 # ALL DETECTION METRICS
 # --------------------------------------------------

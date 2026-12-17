@@ -78,6 +78,7 @@ _process_stop = threading.Event()
 
 _observer = None
 _process_thread = None
+_analysis_thread = None
 _monitor_lock = threading.Lock()
 # Shared heartbeat file: visible to both Python processes.
 MONITOR_STATUS_FILE = Path(config["logs_dir"]) / "monitor_status.json"
@@ -370,7 +371,30 @@ def get_cached_process_metrics():
 
     with _process_metrics_lock:
         return _process_metrics.copy()
+    
+# ==================================================
+# PERIODIC THREAT ANALYSIS LOOP
+# ==================================================
 
+def threat_analysis_loop(interval=10):
+    """
+    Periodically calculate and save threat scores,
+    even when no file events occur.
+    """
+
+    while not _process_stop.is_set():
+
+        # Wait for the first process-monitoring cycle.
+        if _process_stop.wait(interval):
+            break
+
+        try:
+            analyze_threat()
+
+        except Exception as error:
+            logger.exception(
+                f"Periodic threat analysis failed: {error}"
+            )
 
 # ==================================================
 # CHECK OPEN CRITICAL INCIDENT
@@ -581,6 +605,93 @@ def save_threat_score(
         db.close()
 
 
+def create_standalone_critical_alert(
+    score,
+    entropy_value,
+    process_metrics
+):
+    """
+    Save a standalone CRITICAL alert.
+
+    Prevent duplicate alerts within the configured
+    analysis window while allowing later detections.
+    """
+
+    db = SessionLocal()
+
+    try:
+        existing_alerts = (
+            db.query(Alert)
+            .filter(
+                Alert.level == "CRITICAL",
+                Alert.status == "OPEN",
+                Alert.incident_id.is_(None)
+            )
+            .order_by(Alert.id.desc())
+            .all()
+        )
+
+        now = datetime.now()
+
+        for existing_alert in existing_alerts:
+            try:
+                alert_time = datetime.fromisoformat(
+                    existing_alert.timestamp
+                )
+
+                age_seconds = (
+                    now - alert_time
+                ).total_seconds()
+
+            except (ValueError, TypeError):
+                alert_logger.warning(
+                    "Could not parse existing alert timestamp. "
+                    "Preventing a possible duplicate."
+                )
+                return existing_alert.id
+
+            if 0 <= age_seconds < ANALYSIS_WINDOW:
+                alert_logger.info(
+                    "A standalone CRITICAL alert already exists "
+                    "within the analysis window."
+                )
+                return existing_alert.id
+
+        alert_record = Alert(
+            timestamp=now.isoformat(),
+            level="CRITICAL",
+            score=score,
+            message=(
+                "Potential ransomware-like file activity detected. "
+                f"Entropy={entropy_value}, "
+                f"CPU spike={process_metrics['cpu_spike']}%, "
+                f"unknown processes={process_metrics['unknown_process']}."
+            ),
+            status="OPEN",
+            incident_id=None
+        )
+
+        db.add(alert_record)
+        db.commit()
+
+        alert_logger.critical(
+            f"Standalone CRITICAL alert saved. "
+            f"Alert ID={alert_record.id}"
+        )
+
+        return alert_record.id
+
+    except Exception as error:
+        db.rollback()
+        logger.exception(
+            f"Standalone critical alert saving failed: {error}"
+        )
+        return None
+
+    finally:
+        db.close()
+
+
 # ==================================================
 # CREATE CRITICAL INCIDENT
 # ==================================================
@@ -599,13 +710,19 @@ def create_critical_incident(
 
     Evidence is copied only. Original files are preserved.
     """
-
     if critical_incident_exists():
         alert_logger.warning(
-            "An open critical incident already exists."
+            "An open critical incident already exists. "
+            "Saving a standalone security alert instead."
         )
-        return None
 
+        create_standalone_critical_alert(
+            score,
+            entropy_value,
+            process_metrics
+        )
+
+        return None
     if SIMULATION_MODE is not True:
         logger.warning(
             "Incident evidence collection blocked: "
@@ -880,8 +997,10 @@ class FileMonitor(FileSystemEventHandler):
 
 
 
+
 def start_monitor(path):
-    global _observer, _process_thread, _process_monitor_healthy
+    global _observer, _process_thread, _analysis_thread
+    global _process_monitor_healthy
 
     monitor_path = Path(path).resolve()
 
@@ -904,10 +1023,9 @@ def start_monitor(path):
     with _monitor_lock:
 
         if (
-            _observer is not None and _observer.is_alive()
-        ) or (
-            _process_thread is not None
-            and _process_thread.is_alive()
+            (_observer is not None and _observer.is_alive())
+            or (_process_thread is not None and _process_thread.is_alive())
+            or (_analysis_thread is not None and _analysis_thread.is_alive())
         ):
             logger.info("RDRS monitoring is already running.")
             return
@@ -936,6 +1054,19 @@ def start_monitor(path):
 
             _process_thread.start()
 
+            # Start periodic threat analysis.
+            _analysis_thread = threading.Thread(
+                target=threat_analysis_loop,
+                daemon=True,
+                name="RDRS-Threat-Analysis"
+            )
+
+            _analysis_thread.start()
+
+            logger.info(
+                "Periodic threat analysis thread started."
+            )
+
             write_monitor_heartbeat()
 
             logger.info(
@@ -959,6 +1090,13 @@ def start_monitor(path):
             ):
                 _process_thread.join(timeout=5)
 
+            # Clean up periodic analysis thread.
+            if (
+                _analysis_thread is not None
+                and _analysis_thread.is_alive()
+            ):
+                _analysis_thread.join(timeout=5)
+
             observer_stopped = (
                 _observer is None or not _observer.is_alive()
             )
@@ -968,19 +1106,33 @@ def start_monitor(path):
                 or not _process_thread.is_alive()
             )
 
+            analysis_thread_stopped = (
+                _analysis_thread is None
+                or not _analysis_thread.is_alive()
+            )
+
             if observer_stopped:
                 _observer = None
 
             if process_thread_stopped:
                 _process_thread = None
 
-            if observer_stopped and process_thread_stopped:
+            if analysis_thread_stopped:
+                _analysis_thread = None
+
+            if (
+                observer_stopped
+                and process_thread_stopped
+                and analysis_thread_stopped
+            ):
                 try:
                     MONITOR_STATUS_FILE.unlink(missing_ok=True)
+
                 except OSError as error:
                     logger.warning(
                         f"Could not remove monitor heartbeat: {error}"
                     )
+
             else:
                 logger.warning(
                     "Startup rollback is incomplete. "
@@ -991,8 +1143,9 @@ def start_monitor(path):
 
      
         
+
 def stop_monitor():
-    global _observer, _process_thread
+    global _observer, _process_thread, _analysis_thread
 
     with _monitor_lock:
 
@@ -1010,9 +1163,10 @@ def stop_monitor():
             else:
                 _observer = None
 
-        # Signal the process-monitoring thread to stop.
+        # Signal both background monitoring threads to stop.
         _process_stop.set()
 
+        # Stop the process-monitoring thread.
         if _process_thread is not None:
 
             if _process_thread.is_alive():
@@ -1026,7 +1180,21 @@ def stop_monitor():
             else:
                 _process_thread = None
 
-        # Remove heartbeat only after both components stop.
+        # Stop the periodic threat-analysis thread.
+        if _analysis_thread is not None:
+
+            if _analysis_thread.is_alive():
+                _analysis_thread.join(timeout=5)
+
+            if _analysis_thread.is_alive():
+                logger.warning(
+                    "Threat-analysis thread did not stop "
+                    "within 5 seconds."
+                )
+            else:
+                _analysis_thread = None
+
+        # Check whether every monitoring component stopped.
         observer_stopped = (
             _observer is None or not _observer.is_alive()
         )
@@ -1036,7 +1204,16 @@ def stop_monitor():
             or not _process_thread.is_alive()
         )
 
-        if observer_stopped and process_thread_stopped:
+        analysis_thread_stopped = (
+            _analysis_thread is None
+            or not _analysis_thread.is_alive()
+        )
+
+        if (
+            observer_stopped
+            and process_thread_stopped
+            and analysis_thread_stopped
+        ):
 
             try:
                 MONITOR_STATUS_FILE.unlink(missing_ok=True)
@@ -1053,7 +1230,7 @@ def stop_monitor():
                 "RDRS monitoring shutdown is incomplete. "
                 "Heartbeat file preserved."
             )
-            
+        
             
 def get_monitor_status():
     """

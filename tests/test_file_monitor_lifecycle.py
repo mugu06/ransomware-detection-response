@@ -31,6 +31,7 @@ def test_start_monitor_rolls_back_when_observer_start_fails(
     monkeypatch.setattr(fm, "Observer", FakeObserver)
     monkeypatch.setattr(fm, "_observer", None)
     monkeypatch.setattr(fm, "_process_thread", None)
+    monkeypatch.setattr(fm, "_analysis_thread", None)
     monkeypatch.setattr(
         fm, "MONITOR_STATUS_FILE",
         tmp_path / "monitor_status.json",
@@ -80,6 +81,8 @@ def test_start_monitor_rolls_back_when_thread_start_fails(
     monkeypatch.setattr(fm.threading, "Thread", FakeThread)
     monkeypatch.setattr(fm, "_observer", None)
     monkeypatch.setattr(fm, "_process_thread", None)
+    monkeypatch.setattr(fm, "_analysis_thread", None)
+    
     monkeypatch.setattr(
         fm, "MONITOR_STATUS_FILE",
         tmp_path / "monitor_status.json",
@@ -90,7 +93,7 @@ def test_start_monitor_rolls_back_when_thread_start_fails(
 
     assert fm._observer is None
     assert fm._process_thread is None
-
+    assert fm._analysis_thread is None
 
 def test_stop_monitor_preserves_components_that_refuse_to_stop(
     monkeypatch
@@ -110,7 +113,7 @@ def test_stop_monitor_preserves_components_that_refuse_to_stop(
 
     monkeypatch.setattr(fm, "_observer", observer)
     monkeypatch.setattr(fm, "_process_thread", process_thread)
-
+    monkeypatch.setattr(fm, "_analysis_thread", None)
     fm.stop_monitor()
 
     assert fm._observer is observer

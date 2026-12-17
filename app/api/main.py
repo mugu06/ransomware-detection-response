@@ -9,13 +9,25 @@ from datetime import datetime
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from app.database.models import Incident
+
+class ReportGenerateRequest(BaseModel):
+    score_id: int = Field(
+        ...,
+        ge=1,
+        description="ID of the stored threat score"
+    )
+
+from app.reports.report_generator import (
+    generate_json_report,
+    generate_csv_report
+)
 from app.core.config import load_config, CONFIG_PATH, BASE_DIR
 from app.database.db import SessionLocal, init_db
 from app.database.models import (
     FileEvent,
     ThreatScore,
-    Alert
+    Alert,
+    Incident
 )
 
 from app.detectors.threat_analyzer import (
@@ -435,7 +447,65 @@ def reports(
         }
     }
     
+# ==================================================
+# GENERATE THREAT SCORE REPORTS
+# ==================================================
 
+@app.post("/reports/generate")
+def generate_threat_score_reports(request: ReportGenerateRequest):
+
+    db = SessionLocal()
+
+    try:
+        score_record = (
+            db.query(ThreatScore)
+            .filter(ThreatScore.id == request.score_id)
+            .first()
+        )
+
+        if score_record is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Threat score record not found."
+            )
+
+        report_data = {
+            "report_type": "threat_score",
+            "score_id": score_record.id,
+            "score": score_record.score,
+            "level": score_record.level,
+            "timestamp": score_record.timestamp,
+            "modifications": score_record.modifications,
+            "renames": score_record.renames,
+            "entropy": score_record.entropy,
+            "cpu_spike": score_record.cpu_spike,
+            "unknown_process": score_record.unknown_process,
+            "signals": score_record.signals
+        }
+
+        json_path = generate_json_report(report_data)
+        csv_path = generate_csv_report(report_data)
+
+        return {
+            "message": "Threat score reports generated successfully.",
+            "score_id": score_record.id,
+            "reports": {
+                "json": Path(json_path).name,
+                "csv": Path(csv_path).name
+            }
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Report generation failed: {error}"
+        )
+
+    finally:
+        db.close()
 # ==================================================
 # MANUAL SCAN
 # ==================================================
@@ -472,7 +542,7 @@ class SettingsUpdate(BaseModel):
 
     simulation_mode: Optional[bool] = None
 
-
+ 
 @app.get("/settings")
 def get_settings():
 
@@ -634,7 +704,69 @@ def incidents(
 
     finally:
         db.close()
-        
+
+
+# ==================================================
+# CLOSE INCIDENT
+# ==================================================
+
+@app.patch("/incidents/{incident_id}/close")
+def close_incident(incident_id: int):
+    db = SessionLocal()
+
+    try:
+        incident = (
+            db.query(Incident)
+            .filter(Incident.id == incident_id)
+            .first()
+        )
+
+        if incident is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Incident not found."
+            )
+
+        if incident.status.upper() != "OPEN":
+            raise HTTPException(
+                status_code=409,
+                detail="Incident is already closed."
+            )
+
+        incident.status = "CLOSED"
+        incident.closed_at = datetime.now().astimezone().isoformat()
+
+        # Close all OPEN alerts linked to this incident.
+        db.query(Alert).filter(
+            Alert.incident_id == incident.id,
+            Alert.status == "OPEN"
+        ).update(
+            {"status": "CLOSED"},
+            synchronize_session=False
+        )
+
+        db.commit()
+        db.refresh(incident)
+
+        return {
+            "message": "Incident closed successfully.",
+            "incident_id": incident.id,
+            "status": incident.status
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to close incident."
+        ) from error
+
+    finally:
+        db.close()
+
 # ==================================================
 # DOWNLOAD REPORTS
 # ==================================================
