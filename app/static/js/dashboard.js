@@ -334,7 +334,9 @@ function updateEvents(data) {
     const eventCell = addCell(row, "");
     const badge = document.createElement("span");
 
-    badge.className = "event-badge";
+    const eventType = String(event.event_type || "").toLowerCase();
+
+    badge.className = `event-badge ${eventType}`;
     badge.textContent = event.event_type || "--";
 
     eventCell.appendChild(badge);

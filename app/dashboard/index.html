@@ -193,17 +193,18 @@
                 <option value="50">50</option>
                 <option value="100">100</option>
               </select>
-
+              <label for="event-start-date">From Date & Time:</label>
               <input
                 type="datetime-local"
                 id="event-start-date"
-                aria-label="Start date"
+                aria-label="From date and time"
               />
 
+              <label for="event-end-date">To Date & Time:</label>
               <input
                 type="datetime-local"
                 id="event-end-date"
-                aria-label="End date"
+                aria-label="To date and time"
               />
 
               <button class="button" id="event-apply-filter">
@@ -251,49 +252,51 @@
             <h2>Security Alerts</h2>
           </div>
 
-          <div class="event-controls">
-            <label for="alert-page-size">Rows per page:</label>
-            <select id="alert-page-size">
-              <option value="5">5</option>
-              <option value="10" selected>10</option>
-              <option value="20">20</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
-            <select id="alert-level-filter">
-              <option value="">All Severities</option>
-              <option value="CRITICAL">Critical</option>
-              <option value="WARNING">Warning</option>
-              <option value="NORMAL">Normal</option>
-            </select>
-
-            <select id="alert-status-filter">
-              <option value="">All Statuses</option>
-              <option value="OPEN">Open</option>
-              <option value="CLOSED">Closed</option>
-            </select>
-
-            <input
-              type="datetime-local"
-              id="alert-start-date"
-              aria-label="Alert start date and time"
-            />
-
-            <input
-              type="datetime-local"
-              id="alert-end-date"
-              aria-label="Alert end date and time"
-            />
-
-            <button class="button secondary" id="alert-apply-filter">
-              Apply Filters
-            </button>
-
-            <button class="button secondary" id="alert-reset-filter">
-              Reset
-            </button>
-          </div>
           <div class="panel table-panel">
+            <div class="event-controls">
+              <label for="alert-page-size">Rows per page:</label>
+              <select id="alert-page-size">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+
+              <select id="alert-level-filter">
+                <option value="">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="WARNING">Warning</option>
+                <option value="NORMAL">Normal</option>
+              </select>
+
+              <select id="alert-status-filter">
+                <option value="">All Statuses</option>
+                <option value="OPEN">Open</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+              <label for="incident-start-date">From Date &amp; Time:</label>
+              <input
+                type="datetime-local"
+                id="alert-start-date"
+                aria-label="Alert start date and time"
+              />
+              <label for="incident-end-date">To Date &amp; Time:</label>
+              <input
+                type="datetime-local"
+                id="alert-end-date"
+                aria-label="Alert end date and time"
+              />
+
+              <button class="button secondary" id="alert-apply-filter">
+                Apply Filters
+              </button>
+
+              <button class="button secondary" id="alert-reset-filter">
+                Reset
+              </button>
+            </div>
+
             <div class="table-scroll">
               <table>
                 <thead>
@@ -313,73 +316,72 @@
                 </tbody>
               </table>
             </div>
-          </div>
 
-          <div class="pagination" id="alerts-pagination">
-            <button class="button secondary" id="alerts-previous" disabled>
-              ← Previous
-            </button>
+            <div class="pagination" id="alerts-pagination">
+              <button class="button secondary" id="alerts-previous" disabled>
+                ← Previous
+              </button>
 
-            <span id="alerts-page-info">Page 1 of 1</span>
+              <span id="alerts-page-info">Page 1 of 1</span>
 
-            <button class="button secondary" id="alerts-next" disabled>
-              Next →
-            </button>
+              <button class="button secondary" id="alerts-next" disabled>
+                Next →
+              </button>
+            </div>
           </div>
         </section>
 
-        <section class="dashboard-section" id="incidents">
+        <section class="dashboard-section incidents-section" id="incidents">
           <div class="section-heading">
             <h2>Incident Details</h2>
           </div>
 
-          <!-- INCIDENT FILTERS -->
-          <div class="event-controls">
-            <label for="incident-page-size">Rows per page:</label>
+          <div class="panel table-panel incidents-panel">
+            <div class="event-controls">
+              <label for="incident-page-size">Rows per page:</label>
 
-            <select id="incident-page-size">
-              <option value="5">5</option>
-              <option value="10" selected>10</option>
-              <option value="20">20</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
-            <select id="incident-level-filter">
-              <option value="">All Severity Levels</option>
-              <option value="CRITICAL">CRITICAL</option>
-              <option value="WARNING">WARNING</option>
-              <option value="NORMAL">NORMAL</option>
-            </select>
+              <select id="incident-page-size">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
 
-            <select id="incident-status-filter">
-              <option value="">All Statuses</option>
-              <option value="OPEN">OPEN</option>
-              <option value="CLOSED">CLOSED</option>
-            </select>
+              <select id="incident-level-filter">
+                <option value="">All Severity Levels</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="WARNING">WARNING</option>
+                <option value="NORMAL">NORMAL</option>
+              </select>
 
-            <input
-              type="datetime-local"
-              id="incident-start-date"
-              aria-label="Incident start date and time"
-            />
+              <select id="incident-status-filter">
+                <option value="">All Statuses</option>
+                <option value="OPEN">OPEN</option>
+                <option value="CLOSED">CLOSED</option>
+              </select>
+              <label for="incident-start-date">From Date &amp; Time:</label>
+              <input
+                type="datetime-local"
+                id="incident-start-date"
+                aria-label="Incident start date and time"
+              />
+              <label for="incident-end-date">To Date &amp; Time:</label>
+              <input
+                type="datetime-local"
+                id="incident-end-date"
+                aria-label="Incident end date and time"
+              />
 
-            <input
-              type="datetime-local"
-              id="incident-end-date"
-              aria-label="Incident end date and time"
-            />
+              <button class="button secondary" id="incident-apply-filter">
+                Apply Filters
+              </button>
 
-            <button class="button secondary" id="incident-apply-filter">
-              Apply Filters
-            </button>
+              <button class="button secondary" id="incident-reset-filter">
+                Reset
+              </button>
+            </div>
 
-            <button class="button secondary" id="incident-reset-filter">
-              Reset
-            </button>
-          </div>
-
-          <!-- INCIDENT TABLE -->
-          <div class="panel table-panel">
             <div class="table-scroll">
               <table>
                 <thead>
@@ -392,18 +394,20 @@
                     <th>TIMESTAMP</th>
                   </tr>
                 </thead>
-
-                <tbody id="incidents-table"></tbody>
+                <tbody id="incidents-table">
+                  <tr>
+                    <td colspan="6" class="empty">Loading incidents...</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
 
-            <!-- INCIDENT PAGINATION -->
             <div class="pagination" id="incidents-pagination">
               <button class="button secondary" id="incidents-previous" disabled>
                 ← Previous
               </button>
 
-              <span id="incidents-page-info"> Page 1 of 1 </span>
+              <span id="incidents-page-info">Page 1 of 1</span>
 
               <button class="button secondary" id="incidents-next" disabled>
                 Next →
@@ -411,6 +415,7 @@
             </div>
           </div>
         </section>
+
         <section class="dashboard-section" id="reports">
           <div class="section-heading">
             <h2>Incident Reports</h2>
@@ -431,20 +436,20 @@
                 <option value="csv">CSV</option>
                 <option value="json">JSON</option>
               </select>
-
+              <label for="incident-start-date">From Date &amp; Time:</label>
               <input
                 type="datetime-local"
                 id="report-start-date"
                 aria-label="Start date"
               />
-
+              <label for="incident-end-date">To Date &amp; Time:</label>
               <input
                 type="datetime-local"
                 id="report-end-date"
                 aria-label="End date"
               />
 
-              <button class="button" id="report-apply-filter">
+              <button class="button secondary" id="report-apply-filter">
                 Apply Filters
               </button>
               <button class="button secondary" id="report-reset-filter">
